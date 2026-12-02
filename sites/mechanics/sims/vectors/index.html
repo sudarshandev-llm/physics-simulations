@@ -3,7 +3,108 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Vector Addition &amp; Resolution — Mechanics Interactive Lab</title>
+  <title>2D Vectors Simulation | Interactive Physics Simulator</title>
+  <meta name="description" content="Explore 2D vector addition, subtraction, component resolution, and dot products interactively with draggable arrows and live trigonometric readouts.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://sudarshandev-llm.github.io/physics-simulations/sites/mechanics/sims/vectors/">
+  <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="2D Vectors Simulation | Interactive Physics Simulator">
+  <meta property="og:description" content="Explore 2D vector addition, subtraction, component resolution, and dot products interactively with draggable arrows and live trigonometric readouts.">
+  <meta property="og:url" content="https://sudarshandev-llm.github.io/physics-simulations/sites/mechanics/sims/vectors/">
+  <meta property="og:image" content="https://sudarshandev-llm.github.io/physics-simulations/images/vectors.png">
+  <meta property="og:site_name" content="Physics Interactive Lab">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="2D Vectors Simulation | Interactive Physics Simulator">
+  <meta name="twitter:description" content="Explore 2D vector addition, subtraction, component resolution, and dot products interactively with draggable arrows and live trigonometric readouts.">
+  <meta name="twitter:image" content="https://sudarshandev-llm.github.io/physics-simulations/images/vectors.png">
+  <link rel="stylesheet" href="../../../../shared/css/seo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": [
+    "WebApplication",
+    "LearningResource"
+  ],
+  "name": "Vector Addition & Resolution Simulation",
+  "description": "Explore 2D vector addition, subtraction, component resolution, and dot products interactively with draggable arrows and live trigonometric readouts.",
+  "url": "https://sudarshandev-llm.github.io/physics-simulations/sites/mechanics/sims/vectors/",
+  "applicationCategory": "EducationalApplication",
+  "operatingSystem": "Any (runs in web browser)",
+  "educationalLevel": "High School / Introductory University",
+  "teaches": "2D vector addition, scalar components, magnitude and direction, dot product",
+  "inLanguage": "en",
+  "isAccessibleForFree": true,
+  "image": "https://sudarshandev-llm.github.io/physics-simulations/images/vectors.png",
+  "author": {
+    "@type": "Person",
+    "name": "Sudarshan Hadmode"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How do I find the resultant of two vectors?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Resolve each vector into x and y components using Ax = A cos(\u03b8) and Ay = A sin(\u03b8), sum the components separately (Rx = Ax + Bx, Ry = Ay + By), and then compute R = \u221a(Rx\u00b2 + Ry\u00b2)."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What does a zero dot product mean?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "When A \u00b7 B = 0 for nonzero vectors, cos(\u03c6) = 0, which means the two vectors are perpendicular (90\u00b0 apart)."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why is vector addition commutative?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Moving along vector A then B reaches the exact same net displacement as moving along B then A, forming opposite sides of the same parallelogram."
+      }
+    }
+  ]
+}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://sudarshandev-llm.github.io/physics-simulations/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Mechanics",
+      "item": "https://sudarshandev-llm.github.io/physics-simulations/sites/mechanics/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Vector Addition & Resolution",
+      "item": "https://sudarshandev-llm.github.io/physics-simulations/sites/mechanics/sims/vectors/"
+    }
+  ]
+}
+  </script>
   <script>
     if (!location.pathname.endsWith('/') && !location.pathname.endsWith('.html')) {
       location.replace(location.pathname + '/' + location.search + location.hash);
@@ -95,6 +196,7 @@
             <div class="canvas-stage vec-canvas-stage">
               <div id="stage-banner" class="stage-banner hidden" role="status" aria-live="polite"></div>
               <canvas id="sim-canvas" aria-label="Interactive Vector Grid Canvas"></canvas>
+              <noscript class="seo-noscript">JavaScript is required to run the interactive Vector Addition & Resolution canvas simulation. Read the physics guide and formulas below.</noscript>
             </div>
 
             <div class="transport-bar">
@@ -212,6 +314,46 @@
     <section id="panel-problems" class="hidden" role="tabpanel" aria-labelledby="tab-problems">
       <div id="problems-list" class="problems-wrap"></div>
     </section>
+  
+    <section class="seo-guide" aria-label="Vector Addition & Resolution physics guide">
+      <h2>How this simulation works</h2>
+      <p>This interactive 2D vector simulator lets you drag vector tips directly on the coordinate grid or adjust magnitude and angle sliders in real time. Using the head-to-tail (triangle) or parallelogram method, the simulation computes the resultant vector R = A + B, difference A - B, orthogonal x and y components, and the scalar dot product without any approximation.</p>
+
+      <h2>Key formulas</h2>
+      <div class="seo-formula-list">
+        <div class="seo-formula-card"><code>Ax = A cos(θ),  Ay = A sin(θ)</code><span>Horizontal and vertical scalar components of a vector at angle θ.</span></div>
+        <div class="seo-formula-card"><code>R = √(Rx² + Ry²),  θR = atan2(Ry, Rx)</code><span>Resultant magnitude and quadrant-accurate direction angle.</span></div>
+        <div class="seo-formula-card"><code>A · B = AxBx + AyBy = |A||B| cos(φ)</code><span>Dot product measuring projection and angle φ between two vectors.</span></div>
+      </div>
+
+      <h2>What to observe / try this</h2>
+      <ul>
+        <li>Switch between Head-to-Tail and Parallelogram modes to see that vector addition is commutative (A + B = B + A).</li>
+        <li>Set two equal-magnitude vectors 120° apart and verify that the resultant has the exact same magnitude as each input vector.</li>
+        <li>Toggle component projections and watch Ax and Ay change sign as you drag a vector across the four Cartesian quadrants.</li>
+        <li>Adjust two vectors to be perpendicular (φ = 90°) and confirm that the dot product A · B drops to zero.</li>
+      </ul>
+
+      <h2>Frequently asked questions</h2>
+      <h3>How do I find the resultant of two vectors?</h3>
+      <p>Resolve each vector into x and y components using Ax = A cos(θ) and Ay = A sin(θ), sum the components separately (Rx = Ax + Bx, Ry = Ay + By), and then compute R = √(Rx² + Ry²).</p>
+      <h3>What does a zero dot product mean?</h3>
+      <p>When A · B = 0 for nonzero vectors, cos(φ) = 0, which means the two vectors are perpendicular (90° apart).</p>
+      <h3>Why is vector addition commutative?</h3>
+      <p>Moving along vector A then B reaches the exact same net displacement as moving along B then A, forming opposite sides of the same parallelogram.</p>
+
+      <nav class="seo-nav" aria-label="Related physics simulations">
+        <span class="seo-nav__label">Explore more:</span>
+        <a href="../../../../">All Physics Labs</a>
+        <a href="../../">Mechanics Hub</a>
+        <a href="../projectile/">Projectile Motion</a>
+        <a href="../incline/">Block on an Incline</a>
+        <a href="../collisions-1d/">1D Collisions</a>
+      </nav>
+    </section>
+    <footer class="seo-footer">
+      <p>Physics Interactive Lab &bull; Free educational physics simulations by Sudarshan Hadmode.</p>
+    </footer>
   </main>
 
   <!-- Auto-Playing Visual Video Demo Modal Layer -->

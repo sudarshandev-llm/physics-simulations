@@ -3,12 +3,14 @@
  * Uses relative asset paths resolved against registration scope so it works at root or subpath.
  */
 
-const CACHE_NAME = 'physics-lab-v28';
+const CACHE_NAME = 'physics-lab-v29';
 
 const RELATIVE_ASSETS = [
   './',
+  './favicon.svg',
   './shared/css/theme.css',
   './shared/css/layout.css',
+  './shared/css/seo.css',
   './shared/js/integrator.js',
   './shared/js/simLoop.js',
   './shared/js/graph.js',
