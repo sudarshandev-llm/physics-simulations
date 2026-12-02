@@ -1,6 +1,21 @@
-# Physics Interactive Lab (Monorepo)
+# Physics Interactive Lab
 
-A zero-build, offline-capable physics simulation suite built with vanilla HTML, CSS, and ES modules for students and mentors across **Foundation**, **Core**, and **Advanced** levels.
+A zero-build, offline-capable interactive physics simulation suite built with vanilla HTML, CSS, ES modules, Canvas 2D, and local Three.js for students and mentors across **Foundation**, **Core**, and **Advanced** levels.
+
+**Live Demo:** https://sudarshandev-llm.github.io/physics-simulations/
+
+## Interactive Simulations
+
+### Mechanics (`/sites/mechanics/`)
+- **Vector Addition & Resolution** (`/sites/mechanics/sims/vectors/`) — 2D components, head-to-tail / parallelogram addition, dot product
+- **Projectile Motion** (`/sites/mechanics/sims/projectile/`) — Parabolic trajectories, range, cliff launches, quadratic air drag
+- **Block on an Incline** (`/sites/mechanics/sims/incline/`) — Two-segment track, static/kinetic friction, live free-body diagram
+- **Atwood Machine** (`/sites/mechanics/sims/atwood/`) — Coupled pulley dynamics, rope tension, pulley inertia, energy conservation
+- **1D Collisions** (`/sites/mechanics/sims/collisions-1d/`) — Elastic & inelastic collisions, coefficient of restitution, momentum
+- **Vertical Circle** (`/sites/mechanics/sims/vertical-circle/`) — String, rigid rod, loop track, water bucket, slack-string release
+
+### Gravitation & Orbits (`/sites/gravity/`)
+- **Gravitation & Orbits** (`/sites/gravity/sims/orbits/`) — Adaptive DOPRI5(4) orbits, Kepler's 3 laws, escape velocity, Hohmann transfers, and a realistic 3D Earth view
 
 ## Folder Structure
 
@@ -99,4 +114,17 @@ Deploy the **monorepo root** (`/`) so `/shared` and `/sites` are served together
 1. Push this repository to GitHub.
 2. Go to **Settings → Pages → Build and deployment**.
 3. Set **Source** to **Deploy from a branch**, select `main` and `/ (root)`, and click **Save**.
-4. Your Mechanics site will be live at `https://<username>.github.io/<repo-name>/sites/mechanics/`.
+4. Your site will be live at `https://sudarshandev-llm.github.io/physics-simulations/`.
+
+## Adding a New Simulation & Regenerating the Sitemap
+
+1. Follow [`docs/NEW_SIMULATION.md`](./docs/NEW_SIMULATION.md) to create `/sites/<category>/sims/<sim-name>/index.html` with unique SEO `<head>` tags, JSON-LD, and educational content.
+2. Add the new assets to [`sw.js`](./sw.js) and bump `CACHE_NAME`.
+3. Regenerate [`sitemap.xml`](./sitemap.xml) automatically by running:
+   ```bash
+   node scripts/generate-sitemap.js
+   ```
+
+## Suggested GitHub Topics
+
+`physics`, `simulation`, `javascript`, `education`, `interactive`, `physics-simulations`

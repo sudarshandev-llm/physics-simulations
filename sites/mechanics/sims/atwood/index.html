@@ -3,7 +3,108 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Atwood Machine — Mechanics Interactive Lab</title>
+  <title>Atwood Machine Simulation | Interactive Physics</title>
+  <meta name="description" content="Explore coupled masses over a pulley in this Atwood machine simulator with live rope tension, acceleration, pulley inertia, and RK4 energy graphs.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://sudarshandev-llm.github.io/physics-simulations/sites/mechanics/sims/atwood/">
+  <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Atwood Machine Simulation | Interactive Physics">
+  <meta property="og:description" content="Explore coupled masses over a pulley in this Atwood machine simulator with live rope tension, acceleration, pulley inertia, and RK4 energy graphs.">
+  <meta property="og:url" content="https://sudarshandev-llm.github.io/physics-simulations/sites/mechanics/sims/atwood/">
+  <meta property="og:image" content="https://sudarshandev-llm.github.io/physics-simulations/images/atwood.png">
+  <meta property="og:site_name" content="Physics Interactive Lab">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Atwood Machine Simulation | Interactive Physics">
+  <meta name="twitter:description" content="Explore coupled masses over a pulley in this Atwood machine simulator with live rope tension, acceleration, pulley inertia, and RK4 energy graphs.">
+  <meta name="twitter:image" content="https://sudarshandev-llm.github.io/physics-simulations/images/atwood.png">
+  <link rel="stylesheet" href="../../../../shared/css/seo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": [
+    "WebApplication",
+    "LearningResource"
+  ],
+  "name": "Atwood Machine Simulation",
+  "description": "Explore coupled masses over a pulley in this Atwood machine simulator with live rope tension, acceleration, pulley inertia, and RK4 energy graphs.",
+  "url": "https://sudarshandev-llm.github.io/physics-simulations/sites/mechanics/sims/atwood/",
+  "applicationCategory": "EducationalApplication",
+  "operatingSystem": "Any (runs in web browser)",
+  "educationalLevel": "High School / Introductory University",
+  "teaches": "Coupled Newton second law systems, rope tension, pulley rotational inertia, energy conservation",
+  "inLanguage": "en",
+  "isAccessibleForFree": true,
+  "image": "https://sudarshandev-llm.github.io/physics-simulations/images/atwood.png",
+  "author": {
+    "@type": "Person",
+    "name": "Sudarshan Hadmode"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Why is tension not equal to m\u2082g when the masses accelerate?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "If T equaled m\u2082g, the heavier mass would have zero net force and zero acceleration. Because m\u2082 accelerates downward, T must be smaller than m\u2082g and larger than m\u2081g."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How does a massive pulley affect an Atwood machine?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Part of the gravitational potential energy goes into spinning the pulley (\u00bd I \u03c9\u00b2), reducing the linear acceleration and creating unequal tensions on each side of the rim."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can an Atwood machine test Newton's second law?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Because a = ((m\u2082 \u2212 m\u2081)/(m\u2081 + m\u2082))g, a small mass difference produces slow, easily measurable acceleration."
+      }
+    }
+  ]
+}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://sudarshandev-llm.github.io/physics-simulations/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Mechanics",
+      "item": "https://sudarshandev-llm.github.io/physics-simulations/sites/mechanics/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Atwood Machine",
+      "item": "https://sudarshandev-llm.github.io/physics-simulations/sites/mechanics/sims/atwood/"
+    }
+  ]
+}
+  </script>
   <script>
     if (!location.pathname.endsWith('/') && !location.pathname.endsWith('.html')) {
       location.replace(location.pathname + '/' + location.search + location.hash);
@@ -78,6 +179,7 @@
             <div class="canvas-stage">
               <div id="stage-banner" class="stage-banner hidden" role="status" aria-live="polite"></div>
               <canvas id="sim-canvas" aria-label="Atwood Machine Simulation Canvas"></canvas>
+              <noscript class="seo-noscript">JavaScript is required to run the interactive Atwood Machine canvas simulation. Read the physics guide and formulas below.</noscript>
             </div>
 
             <div class="transport-bar">
@@ -316,6 +418,46 @@
     <section id="panel-problems" class="hidden" role="tabpanel" aria-labelledby="tab-problems">
       <div id="problems-list" class="problems-wrap"></div>
     </section>
+  
+    <section class="seo-guide" aria-label="Atwood Machine physics guide">
+      <h2>How this simulation works</h2>
+      <p>The Atwood Machine simulation models two masses connected by an inextensible string over a pulley (ideal massless or massive rotating pulley), plus half-Atwood table configurations. The RK4 physics engine tracks positions, speeds, rope tension T, acceleration a, and kinetic plus gravitational potential energy in real time.</p>
+
+      <h2>Key formulas</h2>
+      <div class="seo-formula-list">
+        <div class="seo-formula-card"><code>a = (m₂ − m₁) g / (m₁ + m₂)</code><span>System acceleration for an ideal massless, frictionless pulley.</span></div>
+        <div class="seo-formula-card"><code>T = 2 m₁ m₂ g / (m₁ + m₂)</code><span>Uniform rope tension when the pulley has negligible mass.</span></div>
+        <div class="seo-formula-card"><code>a = (m₂ − m₁) g / (m₁ + m₂ + I / R²)</code><span>Modified acceleration when pulley rotational inertia I = ½ M R² is included.</span></div>
+      </div>
+
+      <h2>What to observe / try this</h2>
+      <ul>
+        <li>Set m₁ = m₂ and verify that acceleration is zero and tension equals mg.</li>
+        <li>Make m₂ much larger than m₁ and watch acceleration approach g while tension approaches 2 m₁ g.</li>
+        <li>Enable pulley mass/inertia and notice that acceleration decreases and tensions on the two sides of the pulley differ (T₂ > T₁).</li>
+        <li>Check the Energy Conservation graph to confirm that total mechanical energy remains constant in the frictionless case.</li>
+      </ul>
+
+      <h2>Frequently asked questions</h2>
+      <h3>Why is tension not equal to m₂g when the masses accelerate?</h3>
+      <p>If T equaled m₂g, the heavier mass would have zero net force and zero acceleration. Because m₂ accelerates downward, T must be smaller than m₂g and larger than m₁g.</p>
+      <h3>How does a massive pulley affect an Atwood machine?</h3>
+      <p>Part of the gravitational potential energy goes into spinning the pulley (½ I ω²), reducing the linear acceleration and creating unequal tensions on each side of the rim.</p>
+      <h3>Can an Atwood machine test Newton's second law?</h3>
+      <p>Yes. Because a = ((m₂ − m₁)/(m₁ + m₂))g, a small mass difference produces slow, easily measurable acceleration.</p>
+
+      <nav class="seo-nav" aria-label="Related physics simulations">
+        <span class="seo-nav__label">Explore more:</span>
+        <a href="../../../../">All Physics Labs</a>
+        <a href="../../">Mechanics Hub</a>
+        <a href="../incline/">Block on an Incline</a>
+        <a href="../vertical-circle/">Vertical Circle</a>
+        <a href="../collisions-1d/">1D Collisions</a>
+      </nav>
+    </section>
+    <footer class="seo-footer">
+      <p>Physics Interactive Lab &bull; Free educational physics simulations by Sudarshan Hadmode.</p>
+    </footer>
   </main>
 
   <!-- Auto-Playing Visual Video Demo Modal Layer -->

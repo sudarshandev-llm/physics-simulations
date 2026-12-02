@@ -3,7 +3,108 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Vertical Circle — Physics Interactive Lab</title>
+  <title>Vertical Circle Simulation | Interactive Physics</title>
+  <meta name="description" content="Explore vertical circular motion on a string, rigid rod, or loop track with tension, normal force, slack-string release, and RK4 energy checks.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://sudarshandev-llm.github.io/physics-simulations/sites/mechanics/sims/vertical-circle/">
+  <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Vertical Circle Simulation | Interactive Physics">
+  <meta property="og:description" content="Explore vertical circular motion on a string, rigid rod, or loop track with tension, normal force, slack-string release, and RK4 energy checks.">
+  <meta property="og:url" content="https://sudarshandev-llm.github.io/physics-simulations/sites/mechanics/sims/vertical-circle/">
+  <meta property="og:image" content="https://sudarshandev-llm.github.io/physics-simulations/images/vertical-circle.png">
+  <meta property="og:site_name" content="Physics Interactive Lab">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Vertical Circle Simulation | Interactive Physics">
+  <meta name="twitter:description" content="Explore vertical circular motion on a string, rigid rod, or loop track with tension, normal force, slack-string release, and RK4 energy checks.">
+  <meta name="twitter:image" content="https://sudarshandev-llm.github.io/physics-simulations/images/vertical-circle.png">
+  <link rel="stylesheet" href="../../../../shared/css/seo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": [
+    "WebApplication",
+    "LearningResource"
+  ],
+  "name": "Vertical Circle Simulation",
+  "description": "Explore vertical circular motion on a string, rigid rod, or loop track with tension, normal force, slack-string release, and RK4 energy checks.",
+  "url": "https://sudarshandev-llm.github.io/physics-simulations/sites/mechanics/sims/vertical-circle/",
+  "applicationCategory": "EducationalApplication",
+  "operatingSystem": "Any (runs in web browser)",
+  "educationalLevel": "High School / Introductory University",
+  "teaches": "Vertical circular motion, centripetal acceleration, critical speed sqrt(5gR) and sqrt(4gR), slack release",
+  "inLanguage": "en",
+  "isAccessibleForFree": true,
+  "image": "https://sudarshandev-llm.github.io/physics-simulations/images/vertical-circle.png",
+  "author": {
+    "@type": "Person",
+    "name": "Sudarshan Hadmode"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Why is the minimum bottom speed \u221a(5gR) for a string instead of \u221a(4gR)?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "At the top of the circle, the ball still needs speed v_top \u2265 \u221a(gR) so gravity alone can supply centripetal force without the string going slack. Adding 2gR of potential energy gives u\u00b2 = gR + 4gR = 5gR."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What happens when string tension reaches zero before the top?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The string goes slack, centripetal constraint disappears, and the mass becomes a free-falling projectile moving along a tangent parabola."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why can a rigid rod complete a loop at \u221a(4gR)?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "A rigid rod can exert an outward normal/pushing force near the top, allowing the speed at the apex to approach zero."
+      }
+    }
+  ]
+}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://sudarshandev-llm.github.io/physics-simulations/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Mechanics",
+      "item": "https://sudarshandev-llm.github.io/physics-simulations/sites/mechanics/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Vertical Circle",
+      "item": "https://sudarshandev-llm.github.io/physics-simulations/sites/mechanics/sims/vertical-circle/"
+    }
+  ]
+}
+  </script>
   <script>
     if (!location.pathname.endsWith('/') && !location.pathname.endsWith('.html')) {
       location.replace(location.pathname + '/' + location.search + location.hash);
@@ -75,6 +176,7 @@
             <div class="canvas-stage">
               <div id="stage-banner" class="stage-banner hidden" role="status" aria-live="polite"></div>
               <canvas id="sim-canvas" aria-label="Vertical Circle Motion Canvas"></canvas>
+              <noscript class="seo-noscript">JavaScript is required to run the interactive Vertical Circle canvas simulation. Read the physics guide and formulas below.</noscript>
             </div>
 
             <div class="transport-bar">
@@ -345,6 +447,46 @@
     <section id="panel-problems" class="hidden" role="tabpanel" aria-labelledby="tab-problems">
       <div id="problems-list" class="problems-wrap"></div>
     </section>
+  
+    <section class="seo-guide" aria-label="Vertical Circle physics guide">
+      <h2>How this simulation works</h2>
+      <p>The Vertical Circle simulator compares four constraint modes: String, Rigid Rod, Loop Track, and Water Bucket. Using RK4 integration in angle θ and angular speed ω, it tracks tension T or normal force N around the circle and automatically switches to parabolic projectile motion if T or N drops to zero.</p>
+
+      <h2>Key formulas</h2>
+      <div class="seo-formula-list">
+        <div class="seo-formula-card"><code>T = m v² / R + m g cos(θ)</code><span>String tension or track normal force (θ measured from bottom, cos(π) = −1 at top).</span></div>
+        <div class="seo-formula-card"><code>v² = u² − 2 g R (1 − cos(θ))</code><span>Speed at angle θ from energy conservation with bottom speed u.</span></div>
+        <div class="seo-formula-card"><code>u_min = √(5 g R)  (string/track),   √(4 g R)  (rod)</code><span>Minimum bottom speed required to complete a full vertical loop.</span></div>
+      </div>
+
+      <h2>What to observe / try this</h2>
+      <ul>
+        <li>Launch a ball on a string with u just below √(5gR) and watch T reach zero above the horizontal, releasing the ball into a parabolic arc.</li>
+        <li>Switch to Rigid Rod mode with u between √(4gR) and √(5gR) and observe that the rod pushes outward near the top to complete the circle.</li>
+        <li>Set u < √(2gR) and verify that the mass oscillates like a simple pendulum below the horizontal.</li>
+        <li>Compare the live free-body diagram at the bottom (T = mg + mv²/R) and top (T = mv²/R − mg).</li>
+      </ul>
+
+      <h2>Frequently asked questions</h2>
+      <h3>Why is the minimum bottom speed √(5gR) for a string instead of √(4gR)?</h3>
+      <p>At the top of the circle, the ball still needs speed v_top ≥ √(gR) so gravity alone can supply centripetal force without the string going slack. Adding 2gR of potential energy gives u² = gR + 4gR = 5gR.</p>
+      <h3>What happens when string tension reaches zero before the top?</h3>
+      <p>The string goes slack, centripetal constraint disappears, and the mass becomes a free-falling projectile moving along a tangent parabola.</p>
+      <h3>Why can a rigid rod complete a loop at √(4gR)?</h3>
+      <p>A rigid rod can exert an outward normal/pushing force near the top, allowing the speed at the apex to approach zero.</p>
+
+      <nav class="seo-nav" aria-label="Related physics simulations">
+        <span class="seo-nav__label">Explore more:</span>
+        <a href="../../../../">All Physics Labs</a>
+        <a href="../../">Mechanics Hub</a>
+        <a href="../projectile/">Projectile Motion</a>
+        <a href="../../../gravity/sims/orbits/">Gravitation & Orbits</a>
+        <a href="../atwood/">Atwood Machine</a>
+      </nav>
+    </section>
+    <footer class="seo-footer">
+      <p>Physics Interactive Lab &bull; Free educational physics simulations by Sudarshan Hadmode.</p>
+    </footer>
   </main>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>

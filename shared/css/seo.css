@@ -1,0 +1,124 @@
+/* ==========================================================================
+   SEO Educational Content & Navigation Styling — seo.css
+   Scoped strictly to .seo-guide, .seo-nav, and .seo-footer so simulation
+   layout, canvas rendering, and controls remain untouched.
+   ========================================================================== */
+
+.seo-guide {
+  max-width: 1180px;
+  margin: 2rem auto 1.5rem;
+  padding: 1.75rem;
+  background: var(--bg-surface, #ffffff);
+  border: 1px solid var(--border-subtle, #e2e8f0);
+  border-radius: var(--radius-lg, 14px);
+  box-shadow: var(--shadow-sm);
+  color: var(--text-primary, #0f172a);
+  line-height: 1.68;
+}
+
+.seo-guide h2 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 1.4rem 0 0.5rem;
+  color: var(--text-primary, #0f172a);
+}
+
+.seo-guide h2:first-child {
+  margin-top: 0;
+}
+
+.seo-guide h3 {
+  font-size: 1.02rem;
+  font-weight: 700;
+  margin: 1rem 0 0.35rem;
+  color: var(--text-primary, #0f172a);
+}
+
+.seo-guide p,
+.seo-guide li {
+  font-size: 0.95rem;
+  color: var(--text-secondary, #475569);
+}
+
+.seo-guide ul {
+  padding-left: 1.35rem;
+  margin: 0.45rem 0 0.85rem;
+}
+
+.seo-formula-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0.75rem;
+  margin: 0.75rem 0 1rem;
+}
+
+.seo-formula-card {
+  padding: 0.75rem 0.95rem;
+  background: var(--bg-surface-alt, #f8fafc);
+  border: 1px solid var(--border-subtle, #e2e8f0);
+  border-radius: var(--radius-sm, 6px);
+}
+
+.seo-formula-card code {
+  display: block;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--accent, #2563eb);
+  margin-bottom: 0.25rem;
+}
+
+.seo-nav {
+  margin-top: 1.5rem;
+  padding-top: 1.15rem;
+  border-top: 1px solid var(--border-subtle, #e2e8f0);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.seo-nav__label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-muted, #64748b);
+  margin-right: 0.25rem;
+}
+
+.seo-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 0.3rem 0.8rem;
+  border-radius: var(--radius-sm, 6px);
+  background: var(--bg-input, #f1f5f9);
+  border: 1px solid var(--border-subtle, #e2e8f0);
+  color: var(--accent, #2563eb);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.seo-nav a:hover {
+  background: var(--accent-soft, rgba(37, 99, 235, 0.12));
+  text-decoration: underline;
+}
+
+.seo-footer {
+  max-width: 1180px;
+  margin: 0 auto 2.5rem;
+  padding: 0 1rem;
+  font-size: 0.82rem;
+  color: var(--text-muted, #64748b);
+  text-align: center;
+}
+
+.seo-noscript {
+  padding: 1rem;
+  margin: 0.75rem;
+  border-radius: 8px;
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 0.92rem;
+  font-weight: 600;
+}

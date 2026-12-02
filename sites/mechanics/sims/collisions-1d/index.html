@@ -3,7 +3,108 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>1D Collisions — Mechanics Interactive Lab</title>
+  <title>1D Collisions Simulation | Interactive Physics</title>
+  <meta name="description" content="Experiment with 1D elastic, inelastic, and perfectly inelastic collisions, restitution coefficient e, momentum conservation, and kinetic energy.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://sudarshandev-llm.github.io/physics-simulations/sites/mechanics/sims/collisions-1d/">
+  <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="1D Collisions Simulation | Interactive Physics">
+  <meta property="og:description" content="Experiment with 1D elastic, inelastic, and perfectly inelastic collisions, restitution coefficient e, momentum conservation, and kinetic energy.">
+  <meta property="og:url" content="https://sudarshandev-llm.github.io/physics-simulations/sites/mechanics/sims/collisions-1d/">
+  <meta property="og:image" content="https://sudarshandev-llm.github.io/physics-simulations/images/collisions-1d.png">
+  <meta property="og:site_name" content="Physics Interactive Lab">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="1D Collisions Simulation | Interactive Physics">
+  <meta name="twitter:description" content="Experiment with 1D elastic, inelastic, and perfectly inelastic collisions, restitution coefficient e, momentum conservation, and kinetic energy.">
+  <meta name="twitter:image" content="https://sudarshandev-llm.github.io/physics-simulations/images/collisions-1d.png">
+  <link rel="stylesheet" href="../../../../shared/css/seo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": [
+    "WebApplication",
+    "LearningResource"
+  ],
+  "name": "1D Collisions Simulation",
+  "description": "Experiment with 1D elastic, inelastic, and perfectly inelastic collisions, restitution coefficient e, momentum conservation, and kinetic energy.",
+  "url": "https://sudarshandev-llm.github.io/physics-simulations/sites/mechanics/sims/collisions-1d/",
+  "applicationCategory": "EducationalApplication",
+  "operatingSystem": "Any (runs in web browser)",
+  "educationalLevel": "High School / Introductory University",
+  "teaches": "Linear momentum conservation, elastic and inelastic collisions, coefficient of restitution, impulse",
+  "inLanguage": "en",
+  "isAccessibleForFree": true,
+  "image": "https://sudarshandev-llm.github.io/physics-simulations/images/collisions-1d.png",
+  "author": {
+    "@type": "Person",
+    "name": "Sudarshan Hadmode"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Is momentum conserved in an inelastic collision?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. As long as there are no external horizontal net forces, total momentum m\u2081v\u2081 + m\u2082v\u2082 is always conserved, even when kinetic energy is lost to heat or deformation."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What happens when two identical masses collide elastically?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "They exchange velocities exactly: v\u2081' = v\u2082 and v\u2082' = v\u2081."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What does the coefficient of restitution measure?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It is the ratio of relative separation speed after impact to relative approach speed before impact, ranging from 0 to 1."
+      }
+    }
+  ]
+}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://sudarshandev-llm.github.io/physics-simulations/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Mechanics",
+      "item": "https://sudarshandev-llm.github.io/physics-simulations/sites/mechanics/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "1D Collisions",
+      "item": "https://sudarshandev-llm.github.io/physics-simulations/sites/mechanics/sims/collisions-1d/"
+    }
+  ]
+}
+  </script>
   <script>
     if (!location.pathname.endsWith('/') && !location.pathname.endsWith('.html')) {
       location.replace(location.pathname + '/' + location.search + location.hash);
@@ -67,6 +168,7 @@
             <div class="canvas-stage">
               <div id="stage-banner" class="stage-banner hidden" role="status" aria-live="polite"></div>
               <canvas id="sim-canvas" aria-label="1D Collisions Simulation Canvas"></canvas>
+              <noscript class="seo-noscript">JavaScript is required to run the interactive 1D Collisions canvas simulation. Read the physics guide and formulas below.</noscript>
             </div>
 
             <div class="transport-bar">
@@ -280,6 +382,46 @@
     <section id="panel-problems" class="hidden" role="tabpanel" aria-labelledby="tab-problems">
       <div id="problems-list" class="problems-wrap"></div>
     </section>
+  
+    <section class="seo-guide" aria-label="1D Collisions physics guide">
+      <h2>How this simulation works</h2>
+      <p>This 1D Collisions simulator models two carts on a frictionless track with adjustable masses m₁, m₂, initial velocities v₁, v₂, and coefficient of restitution e from 0 (perfectly inelastic) to 1 (elastic). Exact impulse-momentum resolution computes post-collision velocities, center-of-mass motion, and kinetic energy loss.</p>
+
+      <h2>Key formulas</h2>
+      <div class="seo-formula-list">
+        <div class="seo-formula-card"><code>p_total = m₁ v₁ + m₂ v₂ = m₁ v₁' + m₂ v₂'</code><span>Conservation of total linear momentum in an isolated 1D system.</span></div>
+        <div class="seo-formula-card"><code>e = −(v₂' − v₁') / (v₂ − v₁)</code><span>Coefficient of restitution (e = 1 elastic, 0 < e < 1 inelastic, e = 0 stick together).</span></div>
+        <div class="seo-formula-card"><code>KE_total = ½ m₁ v₁² + ½ m₂ v₂²</code><span>Total kinetic energy, conserved only when e = 1.</span></div>
+      </div>
+
+      <h2>What to observe / try this</h2>
+      <ul>
+        <li>Collide equal masses (m₁ = m₂) elastically (e = 1) with cart 2 at rest and watch cart 1 stop completely as all momentum and energy transfer to cart 2.</li>
+        <li>Set e = 0 (perfectly inelastic) and observe the carts stick together at the center-of-mass velocity while kinetic energy drops.</li>
+        <li>Send a light cart into a heavy stationary cart (m₁ ≪ m₂) elastically and watch the light cart rebound backward at nearly its original speed.</li>
+        <li>Verify that total momentum p_total stays flat across every collision regardless of e.</li>
+      </ul>
+
+      <h2>Frequently asked questions</h2>
+      <h3>Is momentum conserved in an inelastic collision?</h3>
+      <p>Yes. As long as there are no external horizontal net forces, total momentum m₁v₁ + m₂v₂ is always conserved, even when kinetic energy is lost to heat or deformation.</p>
+      <h3>What happens when two identical masses collide elastically?</h3>
+      <p>They exchange velocities exactly: v₁' = v₂ and v₂' = v₁.</p>
+      <h3>What does the coefficient of restitution measure?</h3>
+      <p>It is the ratio of relative separation speed after impact to relative approach speed before impact, ranging from 0 to 1.</p>
+
+      <nav class="seo-nav" aria-label="Related physics simulations">
+        <span class="seo-nav__label">Explore more:</span>
+        <a href="../../../../">All Physics Labs</a>
+        <a href="../../">Mechanics Hub</a>
+        <a href="../atwood/">Atwood Machine</a>
+        <a href="../incline/">Block on an Incline</a>
+        <a href="../projectile/">Projectile Motion</a>
+      </nav>
+    </section>
+    <footer class="seo-footer">
+      <p>Physics Interactive Lab &bull; Free educational physics simulations by Sudarshan Hadmode.</p>
+    </footer>
   </main>
 
   <!-- Auto-Playing Visual Video Demo Modal Layer -->

@@ -3,7 +3,108 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gravitation &amp; Orbits — Physics Interactive Lab</title>
+  <title>Gravitation & Orbits Simulation | Interactive Physics</title>
+  <meta name="description" content="Simulate Newtonian orbits, Kepler's three laws, escape velocity, Hohmann transfers, and a realistic 3D Earth using an adaptive DOPRI54 solver.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://sudarshandev-llm.github.io/physics-simulations/sites/gravity/sims/orbits/">
+  <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Gravitation & Orbits Simulation | Interactive Physics">
+  <meta property="og:description" content="Simulate Newtonian orbits, Kepler's three laws, escape velocity, Hohmann transfers, and a realistic 3D Earth using an adaptive DOPRI54 solver.">
+  <meta property="og:url" content="https://sudarshandev-llm.github.io/physics-simulations/sites/gravity/sims/orbits/">
+  <meta property="og:image" content="https://sudarshandev-llm.github.io/physics-simulations/images/orbits.png">
+  <meta property="og:site_name" content="Physics Interactive Lab">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Gravitation & Orbits Simulation | Interactive Physics">
+  <meta name="twitter:description" content="Simulate Newtonian orbits, Kepler's three laws, escape velocity, Hohmann transfers, and a realistic 3D Earth using an adaptive DOPRI54 solver.">
+  <meta name="twitter:image" content="https://sudarshandev-llm.github.io/physics-simulations/images/orbits.png">
+  <link rel="stylesheet" href="../../../../shared/css/seo.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": [
+    "WebApplication",
+    "LearningResource"
+  ],
+  "name": "Gravitation & Orbits Simulation",
+  "description": "Simulate Newtonian orbits, Kepler's three laws, escape velocity, Hohmann transfers, and a realistic 3D Earth using an adaptive DOPRI54 solver.",
+  "url": "https://sudarshandev-llm.github.io/physics-simulations/sites/gravity/sims/orbits/",
+  "applicationCategory": "EducationalApplication",
+  "operatingSystem": "Any (runs in web browser)",
+  "educationalLevel": "High School / Introductory University",
+  "teaches": "Newtonian gravitation, Kepler's three laws, vis-viva equation, escape velocity, Hohmann transfer, 3D Earth",
+  "inLanguage": "en",
+  "isAccessibleForFree": true,
+  "image": "https://sudarshandev-llm.github.io/physics-simulations/images/orbits.png",
+  "author": {
+    "@type": "Person",
+    "name": "Sudarshan Hadmode"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Why doesn't satellite mass affect the orbit?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Gravitational force F = GMm/r\u00b2 is proportional to satellite mass m, so when divided by m in a = F/m, the satellite mass cancels out completely."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How does a Hohmann transfer save fuel?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It uses two tangential engine burns along an elliptical transfer orbit tangent to both the inner and outer circular orbits, achieving the minimum-energy two-impulse transfer."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What does specific orbital energy E tell us?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Negative E gives a bound elliptical or circular orbit, E = 0 is a critical parabolic escape trajectory, and positive E gives an unbound hyperbolic flyby."
+      }
+    }
+  ]
+}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://sudarshandev-llm.github.io/physics-simulations/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Gravitation",
+      "item": "https://sudarshandev-llm.github.io/physics-simulations/sites/gravity/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Gravitation & Orbits",
+      "item": "https://sudarshandev-llm.github.io/physics-simulations/sites/gravity/sims/orbits/"
+    }
+  ]
+}
+  </script>
   <script>
     if (!location.pathname.endsWith('/') && !location.pathname.endsWith('.html')) {
       location.replace(location.pathname + '/' + location.search + location.hash);
@@ -91,6 +192,7 @@
             <div class="canvas-stage orb-canvas-stage">
               <div id="stage-banner" class="stage-banner hidden" role="status" aria-live="polite"></div>
               <canvas id="sim-canvas" aria-label="Gravitation and Orbits Simulation Canvas"></canvas>
+              <noscript class="seo-noscript">JavaScript is required to run the interactive Gravitation & Orbits canvas simulation. Read the physics guide and formulas below.</noscript>
               <div id="webgl-container" class="webgl-layer hidden" aria-label="3D Orbital View"></div>
             </div>
 
@@ -355,6 +457,47 @@
     <section id="panel-problems" class="hidden" role="tabpanel" aria-labelledby="tab-problems">
       <div id="problems-list" class="problems-wrap"></div>
     </section>
+  
+    <section class="seo-guide" aria-label="Gravitation & Orbits physics guide">
+      <h2>How this simulation works</h2>
+      <p>This Gravitation & Orbits simulator integrates two-body central gravity using an adaptive Dormand-Prince RK5(4) solver (tolerance 10⁻¹⁰) across Orbit Sandbox, Kepler's Laws, Escape Velocity, and Hohmann Transfer modes. Toggle 3D View to inspect a shaded Earth with day/night terminator, clouds, axial tilt, equal-time Kepler wedges, and real satellite presets.</p>
+
+      <h2>Key formulas</h2>
+      <div class="seo-formula-list">
+        <div class="seo-formula-card"><code>a = −(G M / r³) r_vec</code><span>Newtonian gravitational acceleration independent of satellite mass m.</span></div>
+        <div class="seo-formula-card"><code>v² = G M (2 / r − 1 / a)</code><span>Vis-viva equation relating orbital speed v, radius r, and semi-major axis a.</span></div>
+        <div class="seo-formula-card"><code>T² = (4 π² / G M) a³</code><span>Kepler's Third Law linking orbital period T and semi-major axis a.</span></div>
+        <div class="seo-formula-card"><code>v_esc = √(2 G M / r)</code><span>Minimum radial or tangential speed needed for total energy E ≥ 0.</span></div>
+      </div>
+
+      <h2>What to observe / try this</h2>
+      <ul>
+        <li>Change the satellite mass slider and verify that the orbital path and period remain completely unchanged.</li>
+        <li>In Kepler's Laws mode, enable Sweep Equal Areas and confirm that perigee and apogee wedges cover identical areas in equal times.</li>
+        <li>Load ISS, GPS, Geostationary, Molniya, and the Moon in the Earth Satellites table to verify that T²/a³ is identical for all of them.</li>
+        <li>Use Escape Velocity mode at 0.99 v_esc versus 1.00 v_esc to compare fallback trajectories against true escape.</li>
+      </ul>
+
+      <h2>Frequently asked questions</h2>
+      <h3>Why doesn't satellite mass affect the orbit?</h3>
+      <p>Gravitational force F = GMm/r² is proportional to satellite mass m, so when divided by m in a = F/m, the satellite mass cancels out completely.</p>
+      <h3>How does a Hohmann transfer save fuel?</h3>
+      <p>It uses two tangential engine burns along an elliptical transfer orbit tangent to both the inner and outer circular orbits, achieving the minimum-energy two-impulse transfer.</p>
+      <h3>What does specific orbital energy E tell us?</h3>
+      <p>Negative E gives a bound elliptical or circular orbit, E = 0 is a critical parabolic escape trajectory, and positive E gives an unbound hyperbolic flyby.</p>
+
+      <nav class="seo-nav" aria-label="Related physics simulations">
+        <span class="seo-nav__label">Explore more:</span>
+        <a href="../../../../">All Physics Labs</a>
+        <a href="../../">Gravitation Hub</a>
+        <a href="../../../mechanics/sims/vertical-circle/">Vertical Circle</a>
+        <a href="../../../mechanics/sims/projectile/">Projectile Motion</a>
+        <a href="../../../mechanics/sims/vectors/">2D Vector Addition</a>
+      </nav>
+    </section>
+    <footer class="seo-footer">
+      <p>Physics Interactive Lab &bull; Free educational physics simulations by Sudarshan Hadmode.</p>
+    </footer>
   </main>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
