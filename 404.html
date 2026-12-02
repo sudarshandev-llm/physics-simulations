@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Page Not Found (404) | Physics Interactive Lab</title>
+  <meta name="robots" content="noindex, follow">
+  <link rel="icon" type="image/svg+xml" href="/physics-simulations/favicon.svg">
+  <link rel="stylesheet" href="/physics-simulations/shared/css/theme.css">
+  <style>
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      background: #ffffff;
+    }
+    .not-found-card {
+      max-width: 540px;
+      width: 100%;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 2.25rem 2rem;
+      box-shadow: var(--shadow-md);
+      text-align: center;
+    }
+    .not-found-card h1 {
+      font-size: 2.5rem;
+      margin: 0.5rem 0;
+    }
+    .not-found-card p {
+      color: var(--text-secondary);
+      margin-bottom: 1.5rem;
+    }
+    .not-found-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0.6rem 1.25rem;
+      border-radius: var(--radius-sm);
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .not-found-btn:hover {
+      background: var(--accent-hover);
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <main class="not-found-card">
+    <span class="badge badge--core">404 Error</span>
+    <h1>Simulation Not Found</h1>
+    <p>The physics simulation or page you requested could not be found at this URL.</p>
+    <a class="not-found-btn" href="/physics-simulations/">Back to Physics Interactive Lab Home</a>
+  </main>
+</body>
+</html>
