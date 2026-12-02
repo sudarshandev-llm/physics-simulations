@@ -13,7 +13,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
-const BASE_URL = 'https://sudarshandev-llm.github.io/physics-simulations/';
+const BASE_URL = 'https://physicssimulation-sand.vercel.app/';
 const TODAY = new Date().toISOString().slice(0, 10);
 
 function collectUrls() {

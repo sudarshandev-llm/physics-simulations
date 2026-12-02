@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://sudarshandev-llm.github.io/physics-simulations/sitemap.xml
+Sitemap: https://physicssimulation-sand.vercel.app/sitemap.xml
