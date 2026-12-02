@@ -1,0 +1,428 @@
+/* ==========================================================================
+   Block on an Incline Simulation Styles — incline.css
+   ========================================================================== */
+
+/* 3-Way Experiment Mode Switch */
+.exp-mode-switch {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.3rem;
+  padding: 0.25rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-input);
+  margin-bottom: 0.85rem;
+}
+
+.exp-mode-switch__btn {
+  min-height: var(--tap-min);
+  padding: 0.4rem 0.45rem;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.exp-mode-switch__btn[aria-pressed="true"] {
+  background: var(--bg-surface);
+  color: var(--accent);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Canvas Corner Drag Affordance */
+.canvas-stage canvas {
+  touch-action: pan-y;
+}
+
+.canvas-stage canvas.is-hover-angle {
+  cursor: grab;
+}
+
+.canvas-stage canvas.is-dragging-angle {
+  cursor: grabbing;
+  touch-action: none;
+}
+
+/* Sub-section separator inside controls */
+.sub-group {
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+/* Free-Body Diagram Card */
+.fbd-canvas-wrap {
+  position: relative;
+  width: 100%;
+  height: 220px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-canvas);
+  overflow: hidden;
+}
+
+.fbd-canvas-wrap canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Energy Bars Panel */
+.energy-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.energy-row {
+  display: grid;
+  grid-template-columns: 122px 1fr 84px;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: var(--font-size-xs);
+}
+
+.energy-row__label {
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.energy-row__track {
+  height: 14px;
+  background: var(--bg-input);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+}
+
+.energy-row__fill {
+  height: 100%;
+  width: 0%;
+  border-radius: var(--radius-pill);
+  transition: width 0.06s linear;
+}
+
+.energy-row__fill--ke { background: #16a34a; }
+.energy-row__fill--pe { background: #2563eb; }
+.energy-row__fill--heat { background: #ea580c; }
+.energy-row__fill--total { background: #7c3aed; }
+
+.energy-row__val {
+  text-align: right;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.work-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+/* Formula Panel */
+.formula-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  font-size: var(--font-size-sm);
+}
+
+.formula-step {
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 0.65rem 0.75rem;
+}
+
+.formula-step__title {
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  margin-bottom: 0.25rem;
+}
+
+.formula-step__eq {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+  overflow-x: auto;
+}
+
+.check-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.check-pill--warn {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+/* Predict Mode */
+.predict-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.predict-choice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: var(--tap-min);
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface-alt);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.predict-choice input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.predict-choice:has(input:checked) {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.predict-est-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: flex-end;
+}
+
+.predict-est-row .field {
+  flex: 1 1 160px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.predict-est-row label {
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+}
+
+.predict-est-row input {
+  min-height: var(--tap-min);
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+}
+
+.predict-result {
+  padding: 0.7rem;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface-alt);
+}
+
+.predict-result--ok {
+  border-color: var(--success);
+  background: var(--success-soft);
+}
+
+.predict-result--miss {
+  border-color: var(--warning);
+  background: var(--warning-soft);
+}
+
+/* Compare / Ghost Panel */
+.compare-sub {
+  margin-top: 0.65rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.compare-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+/* Problem Banner */
+.problem-active-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.65rem 0.9rem;
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+/* Swatches in Live Readouts */
+.readout-item__label {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.swatch-dot {
+  width: 0.58rem;
+  height: 0.58rem;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: inline-block;
+}
+
+/* Standard vs Custom Mode Switcher */
+.mode-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.3rem;
+  padding: 0.25rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-input);
+  margin-bottom: 0.75rem;
+}
+
+.mode-switch__btn {
+  min-height: var(--tap-min);
+  padding: 0.45rem 0.75rem;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.mode-switch__btn[aria-pressed="true"] {
+  background: var(--bg-surface);
+  color: var(--accent);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Smartboard & Touch Drag Affordance */
+.canvas-stage canvas {
+  touch-action: pan-y;
+}
+
+.canvas-stage canvas.is-custom-mode {
+  touch-action: none;
+}
+
+/* Custom Workbench Bar */
+.workbench-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-bottom: 0.75rem;
+  margin-bottom: 0.65rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.workbench-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.wb-btn {
+  min-height: var(--tap-min);
+  padding: 0.38rem 0.7rem;
+  font-size: var(--font-size-xs);
+}
+
+.wb-btn--create {
+  flex: 1 1 92px;
+  min-height: 46px;
+  font-weight: 700;
+  background: var(--bg-surface-alt);
+  border-color: var(--border-strong);
+}
+
+.wb-btn--create:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.workbench-hint {
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+  padding: 0.45rem 0.7rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border-subtle);
+}
+
+.custom-builder {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.custom-inspector-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: 0.8rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border-subtle);
+}
+
+.custom-inspector-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.custom-inspector-card__title {
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+}
+
+@media (max-width: 600px) {
+  .energy-row {
+    grid-template-columns: 96px 1fr 72px;
+  }
+}

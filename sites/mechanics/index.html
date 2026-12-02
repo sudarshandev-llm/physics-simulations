@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mechanics — Physics Interactive Lab</title>
+  <script>
+    if (!location.pathname.endsWith('/') && !location.pathname.endsWith('.html')) {
+      location.replace(location.pathname + '/' + location.search + location.hash);
+    }
+  </script>
+  <link rel="stylesheet" href="../../shared/css/theme.css">
+  <link rel="stylesheet" href="../../shared/css/layout.css">
+  <style>
+    .mech-wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 3rem;
+    }
+    .mech-hero {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 1.5rem;
+    }
+    .mech-hero h1 {
+      font-size: var(--font-size-2xl);
+      margin-bottom: 0.4rem;
+    }
+    .mech-hero p {
+      color: var(--text-secondary);
+      margin-bottom: 0;
+      max-width: 70ch;
+    }
+    .chapters-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1rem;
+    }
+    .chapter-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+    .chapter-card__head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .chapter-card__title {
+      margin: 0;
+      font-size: var(--font-size-lg);
+      font-weight: 700;
+    }
+    .chapter-card__desc {
+      margin: 0;
+      font-size: var(--font-size-sm);
+      color: var(--text-secondary);
+    }
+    .sim-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      margin-top: 0.25rem;
+    }
+    .sim-link-card {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      padding: 0.9rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--text-primary);
+      text-decoration: none;
+      min-height: var(--tap-min);
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    .sim-link-card:hover {
+      text-decoration: none;
+      background: var(--bg-hover);
+      transform: translateY(-1px);
+    }
+    .sim-link-card__top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .sim-link-card__name {
+      font-weight: 700;
+      font-size: var(--font-size-base);
+    }
+    .sim-link-card__meta {
+      font-size: var(--font-size-xs);
+      color: var(--text-secondary);
+    }
+    .empty-slot {
+      padding: 0.85rem;
+      border-radius: var(--radius-md);
+      border: 1px dashed var(--border-strong);
+      color: var(--text-muted);
+      font-size: var(--font-size-sm);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="app-header__inner">
+      <div class="brand-group">
+        <a class="back-link" href="../../">&larr; All Sites</a>
+        <div class="sim-title-wrap">
+          <span class="sim-title">Mechanics Laboratory</span>
+          <span class="badge badge--foundation">Foundation</span>
+          <span class="badge badge--core">Core</span>
+          <span class="badge badge--advanced">Advanced</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <a class="btn btn--ghost" href="../../tests/energy.test.html">Energy Accuracy Test</a>
+        <a class="btn btn--ghost" href="../../tests/collisions.test.html">Collisions Test</a>
+        <a class="btn btn--ghost" href="../../tests/vertical-circle.test.html">Vertical Circle Test</a>
+        <button id="theme-toggle-btn" type="button" class="btn">Theme</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mech-wrap">
+    <section class="mech-hero">
+      <h1>Classical Mechanics Simulations</h1>
+      <p>
+        Choose a chapter below to explore interactive force diagrams, live kinematics &amp; energy graphs,
+        and guided practice problems calibrated from Foundation to Advanced concepts.
+      </p>
+    </section>
+
+    <section aria-label="Mechanics Chapters" class="chapters-grid">
+      <article class="chapter-card">
+        <div class="chapter-card__head">
+          <h2 class="chapter-card__title">Vectors and Measurement</h2>
+          <span class="badge badge--foundation">1 Live</span>
+        </div>
+        <p class="chapter-card__desc">
+          Vector addition, subtraction, rectangular components, rotated coordinate axes, and polygon equilibrium.
+        </p>
+        <div class="sim-list">
+          <a class="sim-link-card" href="./sims/vectors/">
+            <div class="sim-link-card__top">
+              <span class="sim-link-card__name">Vector Addition &amp; Resolution</span>
+              <span class="badge badge--foundation">Foundation &bull; Core Options</span>
+            </div>
+            <span class="sim-link-card__meta">
+              Interactive tip &amp; tail dragging, Triangle/Parallelogram/Components animations, rotated axes, 5-vector polygon shuffle, live graphs &amp; 3 problems.
+            </span>
+          </a>
+        </div>
+      </article>
+
+      <article class="chapter-card">
+        <div class="chapter-card__head">
+          <h2 class="chapter-card__title">1. Kinematics</h2>
+          <span class="badge badge--foundation">1 Live</span>
+        </div>
+        <p class="chapter-card__desc">
+          Motion in one and two dimensions, relative velocity, and projectile trajectories.
+        </p>
+        <div class="sim-list">
+          <a class="sim-link-card" href="./sims/projectile/">
+            <div class="sim-link-card__top">
+              <span class="sim-link-card__name">Projectile Motion</span>
+              <span class="badge badge--foundation">Foundation</span>
+            </div>
+            <span class="sim-link-card__meta">
+              Rotating cannon / 2D Mascot &amp; Human, quadratic drag, Custom Workbench (walls, hoops, wind, 2-finger resize), Smartboard pen, 5 live graphs, video auto-demo &amp; 3 problems.
+            </span>
+          </a>
+        </div>
+      </article>
+
+      <article class="chapter-card">
+        <div class="chapter-card__head">
+          <h2 class="chapter-card__title">2. Laws of Motion</h2>
+          <span class="badge badge--foundation">2 Live</span>
+        </div>
+        <p class="chapter-card__desc">
+          Newton's laws, inclined planes, static/kinetic friction, constrained string-pulley systems, and free-body force diagrams.
+        </p>
+        <div class="sim-list">
+          <a class="sim-link-card" href="./sims/atwood/">
+            <div class="sim-link-card__top">
+              <span class="sim-link-card__name">Atwood Machine</span>
+              <span class="badge badge--foundation">Foundation &bull; Core</span>
+            </div>
+            <span class="sim-link-card__meta">
+              Ideal &amp; massive pulleys, Custom Pulley Workbench, video auto-demo, RK4 vs formula check, compare mode, &amp; 3 practice problems.
+            </span>
+          </a>
+          <a class="sim-link-card" href="./sims/incline/">
+            <div class="sim-link-card__top">
+              <span class="sim-link-card__name">Block on an Incline</span>
+              <span class="badge badge--foundation">Foundation &bull; Core Options</span>
+            </div>
+            <span class="sim-link-card__meta">
+              Static &amp; kinetic friction, draggable angle, live Free-Body Diagram, auto-raise &amp; force ramp modes, 6 live graphs &amp; 3 problems.
+            </span>
+          </a>
+        </div>
+      </article>
+
+      <article class="chapter-card">
+        <div class="chapter-card__head">
+          <h2 class="chapter-card__title">Circular Motion</h2>
+          <span class="badge badge--core">1 Live</span>
+        </div>
+        <p class="chapter-card__desc">
+          Non-uniform circular dynamics, centripetal force, tension/normal constraint breaking, and loop-the-loop critical speeds.
+        </p>
+        <div class="sim-list">
+          <a class="sim-link-card" href="./sims/vertical-circle/">
+            <div class="sim-link-card__top">
+              <span class="sim-link-card__name">Vertical Circle</span>
+              <span class="badge badge--core">Core &bull; Foundation &amp; Advanced Options</span>
+            </div>
+            <span class="sim-link-card__meta">
+              String, Rigid Rod, Loop Track &amp; Water Bucket/Bridge modes, exact T=0 projectile transition, live FBD, energy bars, regime map &amp; 3 problems.
+            </span>
+          </a>
+        </div>
+      </article>
+
+      <article class="chapter-card">
+        <div class="chapter-card__head">
+          <h2 class="chapter-card__title">Momentum and Collisions</h2>
+          <span class="badge badge--foundation">1 Live</span>
+        </div>
+        <p class="chapter-card__desc">
+          Impulse, linear momentum conservation, coefficient of restitution, spring bumpers, and centre-of-mass frame.
+        </p>
+        <div class="sim-list">
+          <a class="sim-link-card" href="./sims/collisions-1d/">
+            <div class="sim-link-card__top">
+              <span class="sim-link-card__name">1D Collisions</span>
+              <span class="badge badge--foundation">Foundation &bull; Core &amp; Advanced</span>
+            </div>
+            <span class="sim-link-card__meta">
+              Exact event-based collisions, wall bounces, Spring Bumper (RK4), Before/After momentum &amp; energy bar chart, CM frame, 5 live graphs &amp; 3 problems.
+            </span>
+          </a>
+        </div>
+      </article>
+
+      <article class="chapter-card">
+        <div class="chapter-card__head">
+          <h2 class="chapter-card__title">3. Work, Energy &amp; Power</h2>
+          <span class="badge badge--neutral">0 Sims</span>
+        </div>
+        <p class="chapter-card__desc">
+          Work-energy theorem, conservative forces, potential wells, and elastic/inelastic collisions.
+        </p>
+        <div class="empty-slot">Simulations coming soon</div>
+      </article>
+
+      <article class="chapter-card">
+        <div class="chapter-card__head">
+          <h2 class="chapter-card__title">4. Rotational Motion</h2>
+          <span class="badge badge--neutral">0 Sims</span>
+        </div>
+        <p class="chapter-card__desc">
+          Moment of inertia, torque, rolling without slipping, and angular momentum conservation.
+        </p>
+        <div class="empty-slot">Simulations coming soon</div>
+      </article>
+
+      <article class="chapter-card">
+        <div class="chapter-card__head">
+          <h2 class="chapter-card__title">5. Gravitation</h2>
+          <span class="badge badge--neutral">0 Sims</span>
+        </div>
+        <p class="chapter-card__desc">
+          Orbital mechanics, Kepler's laws, escape velocity, and gravitational potential energy.
+        </p>
+        <div class="empty-slot">Simulations coming soon</div>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    const root = document.documentElement;
+    const btn = document.getElementById('theme-toggle-btn');
+    const saved = localStorage.getItem('physics-sim-theme');
+    if (saved === 'light' || saved === 'dark') {
+      root.setAttribute('data-theme', saved);
+    }
+    btn.addEventListener('click', () => {
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const current = root.getAttribute('data-theme') || (prefersDark ? 'dark' : 'light');
+      const next = current === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      localStorage.setItem('physics-sim-theme', next);
+    });
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('../../sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>

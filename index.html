@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Physics Interactive Lab</title>
+  <link rel="stylesheet" href="./shared/css/theme.css">
+  <style>
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .portal-wrap {
+      flex: 1;
+      width: 100%;
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem 5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 1.75rem;
+    }
+    .portal-hero {
+      background: #ffffff;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 2.25rem 2rem;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+      animation: glideFadeUp 0.55s var(--ease-glide, cubic-bezier(0.22, 1, 0.36, 1));
+    }
+    .portal-hero__top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .portal-hero h1 {
+      font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+      line-height: 1.15;
+      margin: 0;
+      animation: slideInLeft 0.55s var(--ease-glide, cubic-bezier(0.22, 1, 0.36, 1)) 0.06s backwards;
+    }
+    .portal-hero p {
+      color: var(--text-secondary);
+      font-size: var(--font-size-base);
+      margin: 0;
+      animation: slideInLeft 0.55s var(--ease-glide, cubic-bezier(0.22, 1, 0.36, 1)) 0.14s backwards;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 0.35rem;
+    }
+    .hero-actions .site-card__link {
+      animation: glideFadeUp 0.5s var(--ease-glide, cubic-bezier(0.22, 1, 0.36, 1)) backwards;
+    }
+    .hero-actions .site-card__link:nth-child(1) { animation-delay: 0.20s; }
+    .hero-actions .site-card__link:nth-child(2) { animation-delay: 0.28s; }
+    .site-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1.15rem;
+    }
+    .site-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 1.4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.28s var(--ease-glide, cubic-bezier(0.22, 1, 0.36, 1)), box-shadow 0.28s var(--ease-glide, cubic-bezier(0.22, 1, 0.36, 1)), border-color 0.22s ease;
+      animation: glideFadeUp 0.6s var(--ease-glide, cubic-bezier(0.22, 1, 0.36, 1));
+    }
+    .site-card:nth-child(1) { animation-delay: 0.08s; }
+    .site-card:nth-child(2) { animation-delay: 0.16s; }
+    .site-card--active {
+      border-color: rgba(37, 99, 235, 0.35);
+    }
+    .site-card--active:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lg);
+      border-color: var(--accent);
+    }
+    .site-card__head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .site-card__title {
+      font-size: var(--font-size-xl, 1.25rem);
+      font-weight: 700;
+      margin: 0;
+    }
+    .site-card__tags {
+      font-size: var(--font-size-xs);
+      color: var(--text-secondary);
+      margin: 0;
+      flex: 1;
+    }
+    .site-card__link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0.55rem 1.15rem;
+      border-radius: var(--radius-sm);
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 600;
+      font-size: var(--font-size-sm);
+      text-decoration: none;
+      transition: transform 0.2s var(--ease-glide, cubic-bezier(0.22, 1, 0.36, 1)), background-color 0.18s ease, box-shadow 0.2s ease;
+    }
+    .site-card__link:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.22);
+      text-decoration: none;
+    }
+    .site-card__link--ghost {
+      background: var(--bg-input);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+    }
+    .site-card__link--ghost:hover {
+      background: var(--bg-hover);
+    }
+    .upcoming-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      padding: 0.85rem 1.15rem;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface-alt);
+      border: 1px solid var(--border-subtle);
+      font-size: var(--font-size-xs);
+      color: var(--text-muted);
+      animation: glideFadeUp 0.65s var(--ease-glide, cubic-bezier(0.22, 1, 0.36, 1)) 0.12s;
+    }
+    .dock-watermark {
+      position: fixed;
+      left: 50%;
+      bottom: 0.85rem;
+      transform: translateX(-50%);
+      z-index: 20;
+      padding: 0.42rem 1.05rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-sm);
+      backdrop-filter: blur(10px);
+      font-size: 0.72rem;
+      letter-spacing: 0.02em;
+      color: var(--text-muted);
+      white-space: nowrap;
+      user-select: none;
+      animation: dockGlideUp 0.6s var(--ease-glide, cubic-bezier(0.22, 1, 0.36, 1)) 0.18s;
+    }
+    :root[data-theme="dark"] .dock-watermark {
+      background: rgba(19, 28, 49, 0.88);
+    }
+  </style>
+</head>
+<body>
+  <main class="portal-wrap">
+    <section class="portal-hero">
+      <div class="portal-hero__top">
+        <span class="badge badge--core">Physics Interactive Lab</span>
+        <button id="theme-toggle-btn" class="site-card__link site-card__link--ghost" type="button" style="min-height:36px;padding:0.35rem 0.85rem;">Theme</button>
+      </div>
+      <h1>Explore Physics Visually.</h1>
+      <p>Interactive simulations with real-time vectors, live graphs, smartboard pen tools, and 3D views.</p>
+      <div class="hero-actions">
+        <a class="site-card__link" href="./sites/mechanics/">Launch Mechanics Lab</a>
+        <a class="site-card__link" href="./sites/gravity/">Launch Gravity &amp; Orbits Lab</a>
+      </div>
+    </section>
+
+    <section aria-label="Simulation Labs">
+      <div class="site-grid">
+        <article class="site-card site-card--active">
+          <div class="site-card__head">
+            <span class="badge badge--foundation">Active</span>
+            <span class="badge badge--core">6 Simulations</span>
+          </div>
+          <h2 class="site-card__title">Mechanics</h2>
+          <p class="site-card__tags">Vectors &bull; Projectile &bull; Incline &bull; Atwood &bull; Collisions &bull; Vertical Circle</p>
+          <a class="site-card__link" href="./sites/mechanics/">Open Mechanics Lab</a>
+        </article>
+
+        <article class="site-card site-card--active">
+          <div class="site-card__head">
+            <span class="badge badge--foundation">Active</span>
+            <span class="badge badge--core">1 Simulation (3D)</span>
+          </div>
+          <h2 class="site-card__title">Gravitation &amp; Orbits</h2>
+          <p class="site-card__tags">Orbit Sandbox &bull; Kepler&rsquo;s Laws &bull; Escape Velocity &bull; Hohmann Transfer &bull; 3D Earth</p>
+          <a class="site-card__link" href="./sites/gravity/">Open Gravity Lab</a>
+        </article>
+      </div>
+    </section>
+
+    <div class="upcoming-strip">
+      <span><strong>Upcoming Labs:</strong> Waves &amp; Oscillations &bull; Thermodynamics &bull; Electromagnetism &bull; Optics</span>
+      <span>Offline-Ready ES Modules</span>
+    </div>
+  </main>
+
+  <footer class="dock-watermark" aria-label="Site credits">
+    Production by Sudarshan &bull; All Rights Reserved
+  </footer>
+
+  <script>
+    const stored = localStorage.getItem('physics-lab-theme') || 'light';
+    document.documentElement.setAttribute('data-theme', stored);
+    document.getElementById('theme-toggle-btn')?.addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('physics-lab-theme', next);
+    });
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>

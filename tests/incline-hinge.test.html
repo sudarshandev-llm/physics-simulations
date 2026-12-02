@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Incline Hinge Energy Conservation Test Suite</title>
+  <link rel="stylesheet" href="../shared/css/theme.css">
+  <link rel="stylesheet" href="../shared/css/layout.css">
+  <style>
+    .test-wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 3rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .test-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--font-size-xs);
+    }
+    .test-table th,
+    .test-table td {
+      text-align: left;
+      padding: 0.55rem 0.65rem;
+      border-bottom: 1px solid var(--border-subtle);
+      white-space: nowrap;
+    }
+    .test-table th {
+      color: var(--text-muted);
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .status-pass {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: var(--radius-pill);
+      background: var(--success-soft);
+      color: var(--success);
+      font-weight: 700;
+    }
+    .status-fail {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: var(--radius-pill);
+      background: var(--danger-soft);
+      color: var(--danger);
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="app-header__inner">
+      <div class="brand-group">
+        <a class="back-link" href="../sites/mechanics/sims/incline/">&larr; Incline</a>
+        <div class="sim-title-wrap">
+          <h1 class="sim-title">Incline Hinge Energy Conservation Tests</h1>
+          <span class="badge badge--core">2-Segment Hinge</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="btn-rerun" class="btn btn--primary" type="button">Re-run Suite</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="test-wrap">
+    <section class="card">
+      <div class="card__header">
+        <h2 class="card__title">Verification Criteria</h2>
+        <span id="overall-badge" class="badge badge--neutral">Running...</span>
+      </div>
+      <p style="margin-bottom:0;color:var(--text-secondary);font-size:var(--font-size-sm);">
+        Releases a <strong>frictionless block</strong> from the top of the two-segment track with a
+        <strong>0% hinge energy loss</strong>. Checks that total mechanical energy is conserved across
+        the hinge to <code>&lt; 0.01%</code>, and that the final speed matches
+        <code>v = &radic;(2gh)</code> with the actual measured height drop.
+      </p>
+    </section>
+
+    <section class="card">
+      <div class="card__header">
+        <h2 class="card__title">Hinge Crossing Results</h2>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="test-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Track</th>
+              <th>Height Drop h (m)</th>
+              <th>Max &Delta;E / E</th>
+              <th>Final v (m/s)</th>
+              <th>&radic;(2gh) (m/s)</th>
+              <th>Speed Error</th>
+              <th>Hinge Crossed</th>
+              <th>Result</th>
+            </tr>
+          </thead>
+          <tbody id="test-rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { runInclineHingeTests } from '../sites/mechanics/sims/incline/customIncline.js';
+
+    function runTests() {
+      const { allPass, results } = runInclineHingeTests();
+      const tbody = document.getElementById('test-rows');
+      tbody.innerHTML = '';
+
+      for (const r of results) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="mono">${r.index}</td>
+          <td>${r.name}</td>
+          <td class="mono">${r.h.toFixed(4)}</td>
+          <td class="mono">${r.maxRelDriftPct.toFixed(6)}%</td>
+          <td class="mono">${Number.isFinite(r.vEnd) ? r.vEnd.toFixed(5) : 'N/A'}</td>
+          <td class="mono">${r.vExpected.toFixed(5)}</td>
+          <td class="mono">${Number.isFinite(r.speedErrPct) ? r.speedErrPct.toFixed(6) + '%' : 'N/A'}</td>
+          <td class="mono">${r.crossedHinge ? 'Yes' : 'No'}</td>
+          <td><span class="${r.passed ? 'status-pass' : 'status-fail'}">${r.passed ? 'PASS' : 'FAIL'}</span></td>
+        `;
+        tbody.appendChild(tr);
+      }
+
+      const overallBadge = document.getElementById('overall-badge');
+      overallBadge.className = `badge ${allPass ? 'badge--foundation' : 'badge--advanced'}`;
+      overallBadge.textContent = allPass ? `ALL ${results.length} TESTS PASSED` : 'TEST FAILURE';
+      window.__inclineHingeTestResults = { allPass, results };
+    }
+
+    document.getElementById('btn-rerun').addEventListener('click', runTests);
+    runTests();
+  </script>
+</body>
+</html>

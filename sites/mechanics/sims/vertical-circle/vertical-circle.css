@@ -1,0 +1,321 @@
+/* ==========================================================================
+   Vertical Circle Simulation Styles — vertical-circle.css
+   ========================================================================== */
+
+/* 4 Mode Tabs at Top */
+.vc-mode-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem;
+  margin-bottom: 1rem;
+}
+
+@media (min-width: 720px) {
+  .vc-mode-tabs {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.vc-mode-tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: var(--tap-min);
+  padding: 0.5rem 0.65rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.vc-mode-tab:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.vc-mode-tab[aria-selected="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.vc-mode-tab__num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--bg-input);
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.vc-mode-tab[aria-selected="true"] .vc-mode-tab__num {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+/* Stage Drag Touch Prevention */
+.canvas-stage #sim-canvas {
+  touch-action: none;
+}
+
+/* Split Panels Below Canvas (Energy Bars + 4 Key Points) */
+.vc-split-panels {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.85rem;
+}
+
+@media (min-width: 820px) {
+  .vc-split-panels {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Energy Bars Panel */
+.energy-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.energy-row {
+  display: grid;
+  grid-template-columns: 118px 1fr 74px;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: var(--font-size-xs);
+}
+
+.energy-row__label {
+  font-weight: 600;
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.energy-bar-track {
+  height: 12px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-input);
+  overflow: hidden;
+}
+
+.energy-bar-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: var(--radius-pill);
+  transition: width 0.06s linear;
+}
+
+.energy-bar-fill--ke {
+  background: #0d9488;
+}
+
+.energy-bar-fill--pe {
+  background: #7c3aed;
+}
+
+.energy-bar-fill--tot {
+  background: #2563eb;
+}
+
+.energy-row__val {
+  text-align: right;
+  font-weight: 700;
+}
+
+/* 4 Key Points Grid */
+.kp-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.kp-cell {
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 0.45rem 0.6rem;
+}
+
+.kp-cell__title {
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 0.15rem;
+}
+
+.kp-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.kp-cell__val {
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+}
+
+/* FBD Canvas */
+.fbd-canvas-wrap {
+  position: relative;
+  width: 100%;
+  height: 220px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-canvas);
+  overflow: hidden;
+}
+
+.fbd-canvas-wrap canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Sub-section separator inside controls */
+.sub-group {
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+/* Swatches & Check Pill */
+.swatch-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 0.35rem;
+  vertical-align: middle;
+}
+
+.check-pill {
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--radius-pill);
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.check-pill--warn {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+.predict-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.5rem;
+  align-items: end;
+}
+
+.predict-row .field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.predict-row label {
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.predict-row input {
+  min-height: var(--tap-min);
+  padding: 0.4rem 0.6rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-input);
+  color: var(--text-primary);
+  font-family: inherit;
+}
+
+.predict-result {
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-sm);
+  border: 1px solid transparent;
+}
+
+.predict-result--ok {
+  background: var(--success-soft);
+  border-color: var(--success);
+  color: var(--success);
+}
+
+.predict-result--miss {
+  background: var(--warning-soft);
+  border-color: var(--warning);
+  color: var(--warning);
+}
+
+/* Formulas */
+.formula-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.formula-step {
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 0.65rem 0.75rem;
+}
+
+.formula-step__title {
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  margin-bottom: 0.25rem;
+}
+
+.formula-step__eq {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+  overflow-x: auto;
+}
+
+.problem-active-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.65rem 0.9rem;
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+@media (min-width: 720px) {
+  .graph-box--wide {
+    grid-column: 1 / -1;
+  }
+}

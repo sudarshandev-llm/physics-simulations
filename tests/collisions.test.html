@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>1D Collisions Conservation &amp; Stability Test Suite</title>
+  <link rel="stylesheet" href="../shared/css/theme.css">
+  <link rel="stylesheet" href="../shared/css/layout.css">
+  <style>
+    .test-wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 3rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .test-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--font-size-xs);
+    }
+    .test-table th,
+    .test-table td {
+      text-align: left;
+      padding: 0.55rem 0.65rem;
+      border-bottom: 1px solid var(--border-subtle);
+      white-space: nowrap;
+    }
+    .test-table th {
+      color: var(--text-muted);
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .status-pass {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: var(--radius-pill);
+      background: var(--success-soft);
+      color: var(--success);
+      font-weight: 700;
+    }
+    .status-fail {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: var(--radius-pill);
+      background: var(--danger-soft);
+      color: var(--danger);
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="app-header__inner">
+      <div class="brand-group">
+        <a class="back-link" href="../sites/mechanics/sims/collisions-1d/">&larr; 1D Collisions</a>
+        <div class="sim-title-wrap">
+          <h1 class="sim-title">1D Collisions Conservation Tests</h1>
+          <span class="badge badge--core">20 Random Parameter Sets</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="btn-rerun" class="btn btn--primary" type="button">Re-run Suite</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="test-wrap">
+    <section class="card">
+      <div class="card__header">
+        <h2 class="card__title">Verification Criteria</h2>
+        <span id="overall-badge" class="badge badge--neutral">Running...</span>
+      </div>
+      <p style="margin-bottom:0;color:var(--text-secondary);font-size:var(--font-size-sm);">
+        Runs <strong>20 randomized parameter sets</strong> (negative velocities, elastic <code>e = 1</code>, inelastic <code>e = 0</code>, partial <code>e</code>,
+        and extreme mass ratios <code>20:0.1</code> and <code>0.1:20</code>). Verifies machine-precision momentum conservation (<code>&lt; 1e-10</code>),
+        exact kinetic energy conservation/loss (<code>&lt; 1e-10</code>), and zero block overlap/tunnelling (<code>gap &ge; -1e-10</code>).
+      </p>
+    </section>
+
+    <section class="card">
+      <div class="card__header">
+        <h2 class="card__title">20-Case Results</h2>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="test-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Params (m₁, m₂, u₁, u₂, e)</th>
+              <th>p_init &rarr; p_final</th>
+              <th>Max |Δp|</th>
+              <th>|ΔKE − Expected|</th>
+              <th>Min Gap</th>
+              <th>Result</th>
+            </tr>
+          </thead>
+          <tbody id="test-rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { runCollisionConservationTests } from '../sites/mechanics/sims/collisions-1d/collisions-1d.js';
+
+    function runTests() {
+      const results = runCollisionConservationTests();
+      const tbody = document.getElementById('test-rows');
+      tbody.innerHTML = '';
+      let allPass = true;
+
+      for (const r of results) {
+        if (!r.passed) allPass = false;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="mono">${r.idx}</td>
+          <td class="mono">m₁=${r.m1}, m₂=${r.m2}, u₁=${r.u1}, u₂=${r.u2}, e=${r.e}</td>
+          <td class="mono">${r.pInit.toFixed(4)} &rarr; ${r.pFinal.toFixed(4)}</td>
+          <td class="mono">${r.maxMomErr.toExponential(2)}</td>
+          <td class="mono">${r.energyErr.toExponential(2)} J</td>
+          <td class="mono">${r.minGapSeen.toFixed(4)} m</td>
+          <td><span class="${r.passed ? 'status-pass' : 'status-fail'}">${r.passed ? 'PASS' : 'FAIL'}</span></td>
+        `;
+        tbody.appendChild(tr);
+      }
+
+      const overallBadge = document.getElementById('overall-badge');
+      overallBadge.className = `badge ${allPass ? 'badge--foundation' : 'badge--advanced'}`;
+      overallBadge.textContent = allPass ? `ALL ${results.length} TESTS PASSED` : 'TEST FAILURE';
+      window.__collisionTestResults = { allPass, results };
+    }
+
+    document.getElementById('btn-rerun').addEventListener('click', runTests);
+    runTests();
+  </script>
+</body>
+</html>

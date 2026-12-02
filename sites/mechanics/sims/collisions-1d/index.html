@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>1D Collisions — Mechanics Interactive Lab</title>
+  <script>
+    if (!location.pathname.endsWith('/') && !location.pathname.endsWith('.html')) {
+      location.replace(location.pathname + '/' + location.search + location.hash);
+    }
+  </script>
+  <link rel="stylesheet" href="../../../../shared/css/theme.css">
+  <link rel="stylesheet" href="../../../../shared/css/layout.css">
+  <link rel="stylesheet" href="./collisions-1d.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="app-header__inner">
+      <div class="brand-group">
+        <a class="back-link projector-hide" href="../../">&larr; Mechanics</a>
+        <div class="sim-title-wrap">
+          <h1 class="sim-title">1D Collisions</h1>
+          <span class="badge badge--foundation">Foundation</span>
+          <span class="badge badge--core">Core &amp; Advanced Options</span>
+        </div>
+      </div>
+
+      <div class="tab-bar projector-hide" role="tablist" aria-label="Simulation views">
+        <button id="tab-sim" class="tab-btn" type="button" role="tab" aria-selected="true" aria-controls="panel-sim">Simulation</button>
+        <button id="tab-problems" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="panel-problems">Problems (3)</button>
+      </div>
+
+      <div class="header-actions">
+        <button id="btn-share" class="btn projector-hide" type="button" title="Copy shareable URL">Share</button>
+        <button id="btn-projector" class="btn" type="button" aria-pressed="false" title="Toggle Projector Mode (P)">Projector</button>
+        <button id="btn-screenshot" class="btn projector-hide" type="button" title="Save PNG screenshot">Screenshot</button>
+        <button id="btn-record" class="btn projector-hide" type="button" title="Record WebM video clip">Record</button>
+        <button id="btn-theme" class="btn projector-hide" type="button" title="Switch light/dark theme">Theme</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+    <!-- SIMULATION TAB -->
+    <section id="panel-sim" role="tabpanel" aria-labelledby="tab-sim">
+      <div id="problem-active-banner" class="problem-active-banner projector-hide hidden" style="margin-bottom: 1rem;">
+        <span id="problem-active-text"></span>
+        <button id="btn-back-to-problems" class="btn btn--ghost" type="button">Back to Problems</button>
+      </div>
+
+      <div class="sim-grid">
+        <!-- Left Column: Canvas, Transport, Energy/Momentum Bar Chart, Readouts, 5 Graphs -->
+        <div class="stage-col">
+          <div class="card canvas-card">
+            <div id="custom-workbench-bar" class="workbench-bar projector-hide hidden">
+              <div class="workbench-tools">
+                <button id="wb-add-cart" class="btn wb-btn wb-btn--create" type="button">+ Cart</button>
+                <button id="wb-add-sphere" class="btn wb-btn wb-btn--create" type="button">+ Sphere</button>
+                <button id="wb-add-crate" class="btn wb-btn wb-btn--create" type="button">+ Crate</button>
+                <button id="wb-toggle-spring" class="btn wb-btn" type="button" disabled>+ Spring</button>
+                <button id="wb-delete-selected" class="btn btn--ghost wb-btn" type="button" disabled>Delete</button>
+                <button id="wb-clear-canvas" class="btn btn--ghost wb-btn" type="button">Reset Scene</button>
+              </div>
+              <div id="wb-hint" class="workbench-hint">Drag blocks along the track &bull; Drag velocity arrow tips to set speed &bull; 2-finger pinch scales selected body mass.</div>
+            </div>
+
+            <div class="canvas-stage">
+              <div id="stage-banner" class="stage-banner hidden" role="status" aria-live="polite"></div>
+              <canvas id="sim-canvas" aria-label="1D Collisions Simulation Canvas"></canvas>
+            </div>
+
+            <div class="transport-bar">
+              <div class="transport-buttons">
+                <button id="btn-play" class="btn btn--primary" type="button">Play</button>
+                <button id="btn-reset" class="btn" type="button">Reset</button>
+                <button id="btn-clear-canvas" class="btn btn--ghost projector-hide" type="button" title="Clear ink, graphs, and ghost overlays">Clear Canvas</button>
+                <button id="btn-step" class="btn projector-hide" type="button" title="Advance 1/60 s frame">Step</button>
+                <button id="btn-annotate" class="btn" type="button" aria-pressed="false" title="Smartboard Pen (D)">Draw Pen</button>
+                <button id="btn-ink-color" class="btn hidden" type="button" title="Cycle ink color">Ink: Red</button>
+                <button id="btn-ink-clear" class="btn btn--ghost hidden" type="button" title="Clear smartboard drawings">Clear Ink</button>
+                <button id="btn-projector-exit" class="btn projector-only" type="button">Exit Projector (P)</button>
+              </div>
+              <div class="speed-control projector-hide">
+                <label for="speed-range">Speed: <span id="speed-value" class="mono">1.00&times;</span></label>
+                <input id="speed-range" type="range" min="0.05" max="2.5" step="0.05" value="1">
+              </div>
+            </div>
+
+            <div class="shortcut-hint projector-hide">
+              <span><kbd>Space</kbd> Play/Pause</span>
+              <span><kbd>R</kbd> Reset</span>
+              <span><kbd>&rarr;</kbd> Step 1/60 s</span>
+              <span><kbd>P</kbd> Projector</span>
+              <span><kbd>D</kbd> Draw Pen</span>
+              <span>Slow down to 0.05&times; to inspect contact &amp; impulse</span>
+            </div>
+          </div>
+
+          <!-- Energy & Momentum Before/After Bar Chart -->
+          <section id="barchart-card" class="card" aria-label="Energy and Momentum Bar Chart">
+            <div class="card__header">
+              <h2 class="card__title">Momentum &amp; Kinetic Energy: Before vs After</h2>
+              <span id="conservation-pill" class="badge badge--foundation">Elastic (KE Conserved)</span>
+            </div>
+            <div class="conservation-summary">
+              <span id="summary-momentum" class="mono">Momentum before = 0.00, after = 0.00 kg&middot;m/s</span>
+              <span id="summary-energy" class="mono">Energy lost = 0.00 J (0.0%)</span>
+            </div>
+            <div class="barchart-canvas-wrap">
+              <canvas id="bar-chart-canvas" aria-label="Before and After Momentum and Energy Bar Chart"></canvas>
+            </div>
+          </section>
+
+          <!-- Live Readouts & Frozen Collision Snapshot -->
+          <section class="card" aria-label="Live Measurements">
+            <div class="card__header">
+              <h2 class="card__title">Live Measurements &amp; Analytic Checks</h2>
+              <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">
+                <span id="collision-count-badge" class="badge badge--neutral mono">Collisions: 0</span>
+                <span id="num-vs-formula-pill" class="check-pill" title="Comparison between event-driven simulation and analytic collision equations">
+                  Sim vs Formula: Match
+                </span>
+              </div>
+            </div>
+
+            <div class="readout-grid">
+              <div class="readout-item">
+                <div class="readout-item__label">Time (t)</div>
+                <div id="out-time" class="readout-item__value">0.00 s</div>
+              </div>
+              <div class="readout-item">
+                <div class="readout-item__label"><span class="swatch-dot" style="background:#2563eb;"></span>Block 1 (x&#8321;, v&#8321;)</div>
+                <div id="out-b1" class="readout-item__value">0.00 m, 0.00 m/s</div>
+              </div>
+              <div class="readout-item">
+                <div class="readout-item__label"><span class="swatch-dot" style="background:#ea580c;"></span>Block 2 (x&#8322;, v&#8322;)</div>
+                <div id="out-b2" class="readout-item__value">0.00 m, 0.00 m/s</div>
+              </div>
+              <div class="readout-item">
+                <div class="readout-item__label">Momentum (p&#8321; / p&#8322; / p_tot)</div>
+                <div id="out-mom" class="readout-item__value">0.0 / 0.0 / 0.0</div>
+              </div>
+              <div class="readout-item">
+                <div class="readout-item__label">Kinetic Energy (KE&#8321; / KE&#8322; / Tot)</div>
+                <div id="out-ke" class="readout-item__value">0.0 / 0.0 / 0.0 J</div>
+              </div>
+              <div class="readout-item">
+                <div class="readout-item__label"><span class="swatch-dot" style="background:#7c3aed;"></span>Centre of Mass (x_CM, v_CM)</div>
+                <div id="out-cm" class="readout-item__value">0.00 m, 0.00 m/s</div>
+              </div>
+              <div class="readout-item">
+                <div class="readout-item__label"><span class="swatch-dot" style="background:#dc2626;"></span>Last Impulse (J&#8321;, J&#8322;)</div>
+                <div id="out-impulse" class="readout-item__value">&mdash;</div>
+              </div>
+              <div class="readout-item">
+                <div class="readout-item__label">Last Collision Time &amp; Loss</div>
+                <div id="out-col-time" class="readout-item__value">No contact yet</div>
+              </div>
+            </div>
+
+            <div id="frozen-snapshot-box" class="frozen-snapshot hidden">
+              <div class="frozen-snapshot__title">Frozen Collision Snapshot</div>
+              <div id="frozen-snapshot-body" class="frozen-snapshot__body mono"></div>
+            </div>
+          </section>
+
+          <!-- 5 Live Graphs -->
+          <section id="graphs-card" class="card projector-hide" aria-label="Live Graphs">
+            <div class="card__header">
+              <h2 class="card__title">Live Graphs (Hover or touch for crosshair)</h2>
+              <button id="btn-collapse-graphs" class="collapse-btn" type="button" aria-expanded="true">Collapse</button>
+            </div>
+            <div id="graphs-body" class="graphs-grid">
+              <div class="graph-box">
+                <h3 class="graph-box__title">1. Position (x&#8321;, x&#8322;, x_CM) vs Time</h3>
+                <div class="graph-canvas-wrap"><canvas id="graph-pos"></canvas></div>
+              </div>
+              <div class="graph-box">
+                <h3 class="graph-box__title">2. Velocity (v&#8321;, v&#8322;, v_CM) vs Time</h3>
+                <div class="graph-canvas-wrap"><canvas id="graph-vel"></canvas></div>
+              </div>
+              <div class="graph-box">
+                <h3 class="graph-box__title">3. Momentum (p&#8321;, p&#8322;, p_tot) vs Time</h3>
+                <div class="graph-canvas-wrap"><canvas id="graph-mom"></canvas></div>
+              </div>
+              <div class="graph-box">
+                <h3 class="graph-box__title">4. Energy (KE&#8321;, KE&#8322;, Total) vs Time</h3>
+                <div class="graph-canvas-wrap"><canvas id="graph-ke"></canvas></div>
+              </div>
+              <div class="graph-box graph-box--wide">
+                <h3 class="graph-box__title">5. Final Velocities (v&#8321;', v&#8322;') vs Restitution e (0 to 1)</h3>
+                <div class="graph-canvas-wrap"><canvas id="graph-vse"></canvas></div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Right Column: Parameters, Vectors & Frame, Predict, Compare, Formulas -->
+        <aside class="controls-col projector-hide" aria-label="Simulation Controls">
+          <!-- Parameters & Presets -->
+          <section class="card">
+            <div class="card__header">
+              <h2 id="controls-card-title" class="card__title">Parameters &amp; Presets</h2>
+              <div style="display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;">
+                <button id="btn-replay-demo" class="collapse-btn" type="button" title="Watch guided walkthrough demo">Demo</button>
+                <span id="collision-type-badge" class="badge badge--core">Elastic (e = 1.00)</span>
+              </div>
+            </div>
+            <div class="mode-switch" role="group" aria-label="Simulation mode">
+              <button id="btn-mode-standard" class="mode-switch__btn" type="button" aria-pressed="true">Standard</button>
+              <button id="btn-mode-custom" class="mode-switch__btn" type="button" aria-pressed="false">Custom Mode</button>
+            </div>
+            <div id="standard-controls-wrap" class="control-stack">
+              <div id="params-controls" class="control-stack"></div>
+            </div>
+            <div id="custom-builder-panel" class="custom-builder hidden"></div>
+          </section>
+
+          <!-- Vectors & Reference Frame -->
+          <section class="card">
+            <div class="card__header">
+              <h2 class="card__title">Vectors, Frame &amp; Display</h2>
+              <button id="btn-collapse-vectors" class="collapse-btn" type="button" aria-expanded="true">Collapse</button>
+            </div>
+            <div id="vectors-body" class="toggle-grid"></div>
+          </section>
+
+          <!-- Predict Mode -->
+          <section id="predict-card" class="card">
+            <div class="card__header">
+              <h2 class="card__title">Predict Before You Play</h2>
+              <button id="btn-collapse-predict" class="collapse-btn" type="button" aria-expanded="true">Collapse</button>
+            </div>
+            <div id="predict-body" class="control-stack">
+              <div class="predict-est-row">
+                <div class="field">
+                  <label for="predict-v1-input">Predicted v&#8321;' (m/s)</label>
+                  <input id="predict-v1-input" type="number" step="0.01" placeholder="e.g. -2.00">
+                </div>
+                <div class="field">
+                  <label for="predict-v2-input">Predicted v&#8322;' (m/s)</label>
+                  <input id="predict-v2-input" type="number" step="0.01" placeholder="e.g. 4.00">
+                </div>
+                <button id="btn-predict-clear" class="btn btn--ghost" type="button">Clear</button>
+              </div>
+              <div id="predict-feedback" class="predict-result hidden"></div>
+            </div>
+          </section>
+
+          <!-- Compare Mode -->
+          <section id="compare-card" class="card">
+            <div class="card__header">
+              <h2 class="card__title">Compare Mode (Ghost Run)</h2>
+            </div>
+            <div class="control-stack">
+              <div id="compare-toggle-wrap"></div>
+              <div id="compare-options" class="compare-sub hidden">
+                <div class="compare-badge-row">
+                  <span class="badge badge--neutral" id="ghost-summary-badge">Ghost: e = 0.00</span>
+                  <button id="btn-snapshot-ghost" class="btn btn--ghost" type="button">Use Current as Ghost</button>
+                </div>
+                <div id="ghost-controls" class="control-stack"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Formula Panel -->
+          <section id="formula-card" class="card">
+            <div class="card__header">
+              <h2 class="card__title">Step-by-Step Equations</h2>
+              <span id="formula-case-badge" class="badge badge--core">1D Collision</span>
+            </div>
+            <div id="formula-content" class="formula-block"></div>
+          </section>
+        </aside>
+      </div>
+    </section>
+
+    <!-- PROBLEMS TAB -->
+    <section id="panel-problems" class="hidden" role="tabpanel" aria-labelledby="tab-problems">
+      <div id="problems-list" class="problems-wrap"></div>
+    </section>
+  </main>
+
+  <!-- Auto-Playing Visual Video Demo Modal Layer -->
+  <div id="video-demo-layer" class="video-demo-layer hidden" role="dialog" aria-modal="true" aria-labelledby="demo-video-title">
+    <div class="video-demo-card">
+      <div class="video-demo-header">
+        <div class="video-demo-title-group">
+          <span id="demo-mode-pill" class="badge badge--core">Standard Demo</span>
+          <h2 id="demo-video-title" class="video-demo-title">1D Collisions Air-Track &mdash; Visual Auto Demo</h2>
+        </div>
+        <button id="btn-demo-skip" class="btn btn--ghost" type="button">Skip Demo</button>
+      </div>
+
+      <div class="video-demo-screen">
+        <canvas id="demo-video-canvas" aria-label="Animated Simulation Walkthrough"></canvas>
+        <div id="demo-caption-bar" class="video-demo-caption">Loading visual demo...</div>
+      </div>
+
+      <div class="video-demo-controls">
+        <button id="btn-demo-playpause" class="btn video-demo-ctrl-btn" type="button" aria-label="Pause demo">Pause</button>
+        <button id="btn-demo-replay" class="btn btn--ghost video-demo-ctrl-btn" type="button" aria-label="Replay demo">Replay</button>
+        <div id="demo-timeline" class="video-demo-timeline" role="slider" aria-label="Demo playback progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+          <div id="demo-timeline-fill" class="video-demo-timeline__fill"></div>
+        </div>
+        <span id="demo-time-label" class="video-demo-time mono">0:00 / 0:09</span>
+        <button id="btn-demo-done" class="btn btn--primary" type="button">Start Using</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./collisions-1d.js"></script>
+</body>
+</html>

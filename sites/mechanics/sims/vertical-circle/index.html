@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vertical Circle — Physics Interactive Lab</title>
+  <script>
+    if (!location.pathname.endsWith('/') && !location.pathname.endsWith('.html')) {
+      location.replace(location.pathname + '/' + location.search + location.hash);
+    }
+  </script>
+  <link rel="stylesheet" href="../../../../shared/css/theme.css">
+  <link rel="stylesheet" href="../../../../shared/css/layout.css">
+  <link rel="stylesheet" href="./vertical-circle.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="app-header__inner">
+      <div class="brand-group">
+        <a class="back-link projector-hide" href="../../">&larr; Mechanics</a>
+        <div class="sim-title-wrap">
+          <h1 class="sim-title">Vertical Circle</h1>
+          <span class="badge badge--core">Core</span>
+          <span class="badge badge--foundation">Foundation &amp; Advanced Options</span>
+        </div>
+      </div>
+
+      <div class="tab-bar projector-hide" role="tablist" aria-label="Simulation views">
+        <button id="tab-sim" class="tab-btn" type="button" role="tab" aria-selected="true" aria-controls="panel-sim">Simulation</button>
+        <button id="tab-problems" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="panel-problems">Problems (3)</button>
+      </div>
+
+      <div class="header-actions">
+        <button id="btn-share" class="btn projector-hide" type="button" title="Copy shareable URL">Share</button>
+        <button id="btn-projector" class="btn" type="button" aria-pressed="false" title="Toggle Projector Mode (P)">Projector</button>
+        <button id="btn-screenshot" class="btn projector-hide" type="button" title="Save PNG screenshot">Screenshot</button>
+        <button id="btn-record" class="btn projector-hide" type="button" title="Record WebM video clip">Record</button>
+        <button id="btn-theme" class="btn projector-hide" type="button" title="Switch light/dark theme">Theme</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+    <!-- SIMULATION TAB -->
+    <section id="panel-sim" role="tabpanel" aria-labelledby="tab-sim">
+      <div id="problem-active-banner" class="problem-active-banner projector-hide hidden" style="margin-bottom: 1rem;">
+        <span id="problem-active-text"></span>
+        <button id="btn-back-to-problems" class="btn btn--ghost" type="button">Back to Problems</button>
+      </div>
+
+      <!-- 4 Modes Tabs at Top -->
+      <nav id="vc-mode-tabs" class="vc-mode-tabs projector-hide" role="tablist" aria-label="Vertical circle modes">
+        <button id="mode-tab-string" class="vc-mode-tab" type="button" role="tab" data-mode="string" aria-selected="true">
+          <span class="vc-mode-tab__num">1</span>
+          <span>String</span>
+        </button>
+        <button id="mode-tab-rod" class="vc-mode-tab" type="button" role="tab" data-mode="rod" aria-selected="false">
+          <span class="vc-mode-tab__num">2</span>
+          <span>Rod (Rigid)</span>
+        </button>
+        <button id="mode-tab-track" class="vc-mode-tab" type="button" role="tab" data-mode="track" aria-selected="false">
+          <span class="vc-mode-tab__num">3</span>
+          <span>Loop Track</span>
+        </button>
+        <button id="mode-tab-bucket" class="vc-mode-tab" type="button" role="tab" data-mode="bucket" aria-selected="false">
+          <span class="vc-mode-tab__num">4</span>
+          <span>Bucket / Bridge</span>
+        </button>
+      </nav>
+
+      <div class="sim-grid">
+        <!-- Left Column: Interactive Apparatus Canvas, Energy Bars, Key Points, Readouts, 5 Graphs -->
+        <div class="stage-col">
+          <div class="card canvas-card">
+            <div class="canvas-stage">
+              <div id="stage-banner" class="stage-banner hidden" role="status" aria-live="polite"></div>
+              <canvas id="sim-canvas" aria-label="Vertical Circle Motion Canvas"></canvas>
+            </div>
+
+            <div class="transport-bar">
+              <div class="transport-buttons">
+                <button id="btn-play" class="btn btn--primary" type="button">Play</button>
+                <button id="btn-reset" class="btn" type="button">Reset</button>
+                <button id="btn-clear-canvas" class="btn btn--ghost projector-hide" type="button" title="Clear trails, ink, and projectile path">Clear Canvas</button>
+                <button id="btn-step" class="btn projector-hide" type="button" title="Advance 1/60 s frame">Step</button>
+                <button id="btn-annotate" class="btn" type="button" aria-pressed="false" title="Smartboard Pen (D)">Draw Pen</button>
+                <button id="btn-ink-color" class="btn hidden" type="button" title="Cycle ink color">Ink: Red</button>
+                <button id="btn-ink-clear" class="btn btn--ghost hidden" type="button" title="Clear smartboard drawings">Clear Ink</button>
+                <button id="btn-projector-exit" class="btn projector-only" type="button">Exit Projector (P)</button>
+              </div>
+              <div class="speed-control projector-hide">
+                <label for="speed-range">Speed: <span id="speed-value" class="mono">1.0&times;</span></label>
+                <input id="speed-range" type="range" min="0.1" max="4" step="0.05" value="1">
+              </div>
+            </div>
+
+            <div class="shortcut-hint projector-hide">
+              <span><kbd>Space</kbd> Play/Pause</span>
+              <span><kbd>R</kbd> Reset</span>
+              <span><kbd>&rarr;</kbd> Step</span>
+              <span><kbd>1</kbd>&ndash;<kbd>4</kbd> Mode</span>
+              <span><kbd>P</kbd> Projector</span>
+              <span>Drag mass around circle to set start &theta;&#8320;</span>
+            </div>
+          </div>
+
+          <!-- Energy Bar & Key Points Strip -->
+          <div class="vc-split-panels">
+            <!-- Energy Bar Panel -->
+            <section class="card" aria-label="Energy Bars">
+              <div class="card__header">
+                <h2 class="card__title">Mechanical Energy Bars</h2>
+                <span id="energy-loss-badge" class="badge badge--foundation">E Conserved</span>
+              </div>
+              <div class="energy-bars">
+                <div class="energy-row">
+                  <span class="energy-row__label"><span class="swatch-dot" style="background:#0d9488;"></span>Kinetic (KE)</span>
+                  <div class="energy-bar-track"><div id="bar-ke" class="energy-bar-fill energy-bar-fill--ke"></div></div>
+                  <span id="val-ke-bar" class="energy-row__val mono">0.0 J</span>
+                </div>
+                <div class="energy-row">
+                  <span class="energy-row__label"><span class="swatch-dot" style="background:#7c3aed;"></span>Potential (PE)</span>
+                  <div class="energy-bar-track"><div id="bar-pe" class="energy-bar-fill energy-bar-fill--pe"></div></div>
+                  <span id="val-pe-bar" class="energy-row__val mono">0.0 J</span>
+                </div>
+                <div class="energy-row">
+                  <span class="energy-row__label"><span class="swatch-dot" style="background:#2563eb;"></span>Total Energy (E)</span>
+                  <div class="energy-bar-track"><div id="bar-etot" class="energy-bar-fill energy-bar-fill--tot"></div></div>
+                  <span id="val-etot-bar" class="energy-row__val mono">0.0 J</span>
+                </div>
+              </div>
+            </section>
+
+            <!-- 4 Key Points Highlight Panel -->
+            <section class="card" aria-label="4 Key Points Tension Summary">
+              <div class="card__header">
+                <h2 class="card__title">4 Key Points (Theoretical T / N)</h2>
+                <span id="kp-umin-badge" class="badge badge--core">u_min = 7.00 m/s</span>
+              </div>
+              <div class="kp-grid">
+                <div class="kp-cell">
+                  <div class="kp-cell__title"><span class="kp-dot" style="background:#2563eb;"></span>Bottom (0&deg;)</div>
+                  <div id="kp-bottom" class="kp-cell__val mono">&mdash;</div>
+                </div>
+                <div class="kp-cell">
+                  <div class="kp-cell__title"><span class="kp-dot" style="background:#0d9488;"></span>Side (90&deg;)</div>
+                  <div id="kp-side" class="kp-cell__val mono">&mdash;</div>
+                </div>
+                <div class="kp-cell">
+                  <div class="kp-cell__title"><span class="kp-dot" style="background:#7c3aed;"></span>Top (180&deg;)</div>
+                  <div id="kp-top" class="kp-cell__val mono">&mdash;</div>
+                </div>
+                <div class="kp-cell">
+                  <div class="kp-cell__title"><span class="kp-dot" style="background:#ea580c;"></span>Leaving Point</div>
+                  <div id="kp-leave" class="kp-cell__val mono">&mdash;</div>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- Live Readouts -->
+          <section class="card" aria-label="Live Measurements">
+            <div class="card__header">
+              <h2 class="card__title">Live Kinematics &amp; Analytic Verification</h2>
+              <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">
+                <span id="regime-badge" class="badge badge--foundation">Completes the circle</span>
+                <span id="num-vs-formula-pill" class="check-pill" title="Comparison between RK4 numerical solver and energy/radial formulas">
+                  RK4 vs Formula: Exact
+                </span>
+              </div>
+            </div>
+
+            <div class="readout-grid">
+              <div class="readout-item">
+                <div class="readout-item__label">Time (t)</div>
+                <div id="out-time" class="readout-item__value">0.00 s</div>
+              </div>
+              <div class="readout-item">
+                <div class="readout-item__label">Angle &theta; (from bottom)</div>
+                <div id="out-theta" class="readout-item__value">0.0&deg;</div>
+              </div>
+              <div class="readout-item">
+                <div class="readout-item__label"><span class="swatch-dot" style="background:#0d9488;"></span>Speed v</div>
+                <div id="out-speed" class="readout-item__value">7.00 m/s</div>
+              </div>
+              <div class="readout-item">
+                <div class="readout-item__label">Angular Vel &omega;</div>
+                <div id="out-omega" class="readout-item__value">7.00 rad/s</div>
+              </div>
+              <div class="readout-item">
+                <div class="readout-item__label"><span class="swatch-dot" style="background:#2563eb;"></span>Tension / Normal (T/N)</div>
+                <div id="out-tension" class="readout-item__value">58.80 N</div>
+              </div>
+              <div class="readout-item">
+                <div class="readout-item__label"><span class="swatch-dot" style="background:#ea580c;"></span>Centripetal a_c</div>
+                <div id="out-ac" class="readout-item__value">49.00 m/s²</div>
+              </div>
+              <div class="readout-item">
+                <div class="readout-item__label"><span class="swatch-dot" style="background:#f97316;"></span>Tangential a_t</div>
+                <div id="out-at" class="readout-item__value">0.00 m/s²</div>
+              </div>
+              <div class="readout-item">
+                <div class="readout-item__label"><span class="swatch-dot" style="background:#7c3aed;"></span>Net Force |F_net|</div>
+                <div id="out-fnet" class="readout-item__value">49.00 N</div>
+              </div>
+              <div class="readout-item">
+                <div class="readout-item__label">KE / PE / Total E</div>
+                <div id="out-energy" class="readout-item__value">24.5 / 0.0 / 24.5 J</div>
+              </div>
+              <div class="readout-item">
+                <div class="readout-item__label">Work by Gravity</div>
+                <div id="out-wg" class="readout-item__value">0.00 J</div>
+              </div>
+              <div class="readout-item">
+                <div class="readout-item__label">Analytic Top (v_top, T_top)</div>
+                <div id="out-top-eq" class="readout-item__value">3.13 m/s, 0.00 N</div>
+              </div>
+              <div class="readout-item">
+                <div class="readout-item__label">Analytic Leaving &theta;_L</div>
+                <div id="out-leave-eq" class="readout-item__value">Does not leave</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Live Graphs -->
+          <section id="graphs-card" class="card projector-hide" aria-label="Live Graphs">
+            <div class="card__header">
+              <h2 class="card__title">Live Graphs (Hover or touch for crosshair)</h2>
+              <button id="btn-collapse-graphs" class="collapse-btn" type="button" aria-expanded="true">Collapse</button>
+            </div>
+            <div id="graphs-body" class="graphs-grid">
+              <div class="graph-box">
+                <h3 class="graph-box__title">1. Tension / Normal Force vs &theta; (0&ndash;360&deg;)</h3>
+                <div class="graph-canvas-wrap"><canvas id="graph-tvstheta"></canvas></div>
+              </div>
+              <div class="graph-box">
+                <h3 class="graph-box__title">2. Speed v vs &theta; (0&ndash;360&deg;)</h3>
+                <div class="graph-canvas-wrap"><canvas id="graph-vvstheta"></canvas></div>
+              </div>
+              <div class="graph-box">
+                <h3 class="graph-box__title">3. Kinetic &amp; Potential Energy vs &theta;</h3>
+                <div class="graph-canvas-wrap"><canvas id="graph-evstheta"></canvas></div>
+              </div>
+              <div class="graph-box">
+                <h3 class="graph-box__title">4. Tension / Normal Force vs Time</h3>
+                <div class="graph-canvas-wrap"><canvas id="graph-tvst"></canvas></div>
+              </div>
+              <div class="graph-box graph-box--wide">
+                <h3 class="graph-box__title">5. Minimum Speed Regime Map (u at Bottom vs Outcome)</h3>
+                <div class="graph-canvas-wrap" style="height:150px;"><canvas id="graph-umap"></canvas></div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Right Column: Controls, FBD Panel, Vectors, Predict, Compare, Formulas -->
+        <aside class="controls-col projector-hide" aria-label="Simulation Controls">
+          <!-- Parameters & Presets -->
+          <section class="card">
+            <div class="card__header">
+              <h2 class="card__title">Parameters &amp; Presets</h2>
+              <span id="mode-type-badge" class="badge badge--core">String</span>
+            </div>
+            <div id="params-controls" class="control-stack"></div>
+          </section>
+
+          <!-- Free Body Diagram Panel -->
+          <section class="card">
+            <div class="card__header">
+              <h2 class="card__title">Free-Body Diagram (Live Ball)</h2>
+              <button id="btn-collapse-fbd" class="collapse-btn" type="button" aria-expanded="true">Collapse</button>
+            </div>
+            <div id="fbd-body" class="fbd-canvas-wrap">
+              <canvas id="fbd-canvas" aria-label="Live Free Body Diagram"></canvas>
+            </div>
+          </section>
+
+          <!-- Vector Overlays -->
+          <section class="card">
+            <div class="card__header">
+              <h2 class="card__title">Vectors &amp; Display</h2>
+              <button id="btn-collapse-vectors" class="collapse-btn" type="button" aria-expanded="true">Collapse</button>
+            </div>
+            <div id="vectors-body" class="toggle-grid"></div>
+          </section>
+
+          <!-- Predict Mode -->
+          <section class="card">
+            <div class="card__header">
+              <h2 class="card__title">Predict Outcome Before Play</h2>
+              <button id="btn-collapse-predict" class="collapse-btn" type="button" aria-expanded="true">Collapse</button>
+            </div>
+            <div id="predict-body" class="control-stack">
+              <p style="font-size:var(--font-size-xs);color:var(--text-secondary);margin:0;">
+                Predict whether it completes the circle and the tension at the top (180&deg;) before pressing Play!
+              </p>
+              <div class="field">
+                <label for="predict-regime">Will it complete the circle?</label>
+                <select id="predict-regime" style="min-height:var(--tap-min);border-radius:var(--radius-sm);border:1px solid var(--border-strong);background:var(--bg-input);color:var(--text-primary);padding:0.4rem;">
+                  <option value="">Choose prediction...</option>
+                  <option value="complete">Completes the circle</option>
+                  <option value="leave">Leaves circle / goes slack</option>
+                  <option value="oscillate">Oscillates (stays below top)</option>
+                </select>
+              </div>
+              <div class="predict-row">
+                <div class="field">
+                  <label for="predict-ttop">Tension at Top T_top (N)</label>
+                  <input id="predict-ttop" type="number" step="0.1" placeholder="e.g. 0.0">
+                </div>
+                <button id="btn-predict-clear" class="btn btn--ghost" type="button">Clear</button>
+              </div>
+              <div id="predict-feedback" class="predict-result hidden"></div>
+            </div>
+          </section>
+
+          <!-- Compare Mode (Ghost) -->
+          <section class="card">
+            <div class="card__header">
+              <h2 class="card__title">Compare Mode (Ghost)</h2>
+              <span id="ghost-summary-badge" class="badge badge--neutral">Off</span>
+            </div>
+            <div id="compare-body" class="control-stack">
+              <div id="compare-toggle-wrap"></div>
+              <div id="compare-options" class="control-stack hidden">
+                <div id="ghost-controls" class="control-stack"></div>
+                <button id="btn-snapshot-ghost" class="btn" type="button">Copy Current Params to Ghost</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Formula Panel -->
+          <section id="formula-card" class="card">
+            <div class="card__header">
+              <h2 class="card__title">Step-by-Step Equations</h2>
+              <span id="formula-regime-badge" class="badge badge--core">Vertical Circle</span>
+            </div>
+            <div id="formula-content" class="formula-block"></div>
+          </section>
+        </aside>
+      </div>
+    </section>
+
+    <!-- PROBLEMS TAB -->
+    <section id="panel-problems" class="hidden" role="tabpanel" aria-labelledby="tab-problems">
+      <div id="problems-list" class="problems-wrap"></div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./vertical-circle.js"></script>
+</body>
+</html>

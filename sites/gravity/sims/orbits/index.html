@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gravitation &amp; Orbits — Physics Interactive Lab</title>
+  <script>
+    if (!location.pathname.endsWith('/') && !location.pathname.endsWith('.html')) {
+      location.replace(location.pathname + '/' + location.search + location.hash);
+    }
+  </script>
+  <link rel="stylesheet" href="../../../../shared/css/theme.css">
+  <link rel="stylesheet" href="../../../../shared/css/layout.css">
+  <link rel="stylesheet" href="./orbits.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="app-header__inner">
+      <div class="brand-group">
+        <a class="back-link projector-hide" href="../../">&larr; Gravity</a>
+        <div class="sim-title-wrap">
+          <h1 class="sim-title">Gravitation &amp; Orbits</h1>
+          <span class="badge badge--core">Core</span>
+          <span class="badge badge--foundation">Foundation &amp; Advanced Options</span>
+        </div>
+      </div>
+
+      <div class="tab-bar projector-hide" role="tablist" aria-label="Simulation views">
+        <button id="tab-sim" class="tab-btn" type="button" role="tab" aria-selected="true" aria-controls="panel-sim">Simulation</button>
+        <button id="tab-problems" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="panel-problems">Problems (3)</button>
+      </div>
+
+      <div class="header-actions">
+        <button id="btn-share" class="btn projector-hide" type="button" title="Copy shareable URL">Share</button>
+        <button id="btn-projector" class="btn" type="button" aria-pressed="false" title="Toggle Projector Mode (P)">Projector</button>
+        <button id="btn-screenshot" class="btn projector-hide" type="button" title="Save PNG screenshot">Screenshot</button>
+        <button id="btn-record" class="btn projector-hide" type="button" title="Record WebM video clip">Record</button>
+        <button id="btn-theme" class="btn projector-hide" type="button" title="Switch light/dark theme">Theme</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+    <!-- SIMULATION TAB -->
+    <section id="panel-sim" role="tabpanel" aria-labelledby="tab-sim">
+      <div id="problem-active-banner" class="problem-active-banner projector-hide hidden" style="margin-bottom: 1rem;">
+        <span id="problem-active-text"></span>
+        <button id="btn-back-to-problems" class="btn btn--ghost" type="button">Back to Problems</button>
+      </div>
+
+      <!-- 4 Mode Tabs -->
+      <nav id="orb-mode-tabs" class="orb-mode-tabs projector-hide" role="tablist" aria-label="Gravitation simulation modes">
+        <button id="mode-tab-sandbox" class="orb-mode-tab" type="button" role="tab" data-mode="sandbox" aria-selected="true">
+          <span class="orb-mode-tab__num">1</span>
+          <span>Orbit Sandbox</span>
+        </button>
+        <button id="mode-tab-kepler" class="orb-mode-tab" type="button" role="tab" data-mode="kepler" aria-selected="false">
+          <span class="orb-mode-tab__num">2</span>
+          <span>Kepler&rsquo;s Laws</span>
+        </button>
+        <button id="mode-tab-escape" class="orb-mode-tab" type="button" role="tab" data-mode="escape" aria-selected="false">
+          <span class="orb-mode-tab__num">3</span>
+          <span>Escape Velocity</span>
+        </button>
+        <button id="mode-tab-hohmann" class="orb-mode-tab" type="button" role="tab" data-mode="hohmann" aria-selected="false">
+          <span class="orb-mode-tab__num">4</span>
+          <span>Hohmann Transfer</span>
+        </button>
+      </nav>
+
+      <div class="sim-grid">
+        <!-- Left Stage Column -->
+        <div class="stage-col">
+          <div class="card canvas-card">
+            <div class="canvas-toolbar projector-hide">
+              <div class="canvas-toolbar__group">
+                <button id="btn-toggle-3d" class="btn btn--ghost" type="button" aria-pressed="false" title="Toggle interactive 3D Three.js view">3D View: Off</button>
+                <button id="btn-follow-sat" class="btn btn--ghost" type="button" aria-pressed="false">Follow Sat</button>
+                <button id="btn-autofit" class="btn btn--ghost" type="button">Auto-fit</button>
+              </div>
+              <div id="toolbar-3d-controls" class="canvas-toolbar__group hidden">
+                <label for="tilt-3d-range" style="font-size:var(--font-size-xs);font-weight:600;color:var(--text-secondary);">
+                  Plane Tilt: <span id="tilt-3d-val" class="mono">25&deg;</span>
+                </label>
+                <input id="tilt-3d-range" type="range" min="0" max="90" step="1" value="25" style="width:92px;">
+                <button id="btn-sun-arrow" class="btn btn--ghost" type="button" aria-pressed="false" title="Toggle fixed Sun direction arrow">Sun Arrow: Off</button>
+                <button id="btn-reset-3d" class="btn btn--ghost" type="button">Reset View</button>
+              </div>
+            </div>
+
+            <div class="canvas-stage orb-canvas-stage">
+              <div id="stage-banner" class="stage-banner hidden" role="status" aria-live="polite"></div>
+              <canvas id="sim-canvas" aria-label="Gravitation and Orbits Simulation Canvas"></canvas>
+              <div id="webgl-container" class="webgl-layer hidden" aria-label="3D Orbital View"></div>
+            </div>
+
+            <div class="transport-bar">
+              <div class="transport-buttons">
+                <button id="btn-play" class="btn btn--primary" type="button">Play</button>
+                <button id="btn-reset" class="btn" type="button">Reset</button>
+                <button id="btn-clear-canvas" class="btn btn--ghost projector-hide" type="button" title="Clear trails, ink, and swept wedges">Clear Canvas</button>
+                <button id="btn-step" class="btn projector-hide" type="button" title="Advance one frame">Step</button>
+                <button id="btn-annotate" class="btn" type="button" aria-pressed="false" title="Smartboard Pen (D)">Draw Pen</button>
+                <button id="btn-ink-color" class="btn hidden" type="button" title="Cycle ink color">Ink: Red</button>
+                <button id="btn-ink-clear" class="btn btn--ghost hidden" type="button" title="Clear smartboard drawings">Clear Ink</button>
+                <button id="btn-projector-exit" class="btn projector-only" type="button">Exit Projector (P)</button>
+              </div>
+              <div class="speed-control projector-hide">
+                <label for="warp-range">Time Warp: <span id="warp-value" class="mono">500&times;</span></label>
+                <input id="warp-range" type="range" min="0" max="6" step="0.05" value="2.7">
+              </div>
+            </div>
+
+            <div class="shortcut-hint projector-hide">
+              <span><kbd>Space</kbd> Play/Pause</span>
+              <span><kbd>R</kbd> Reset</span>
+              <span><kbd>1</kbd>&ndash;<kbd>4</kbd> Mode</span>
+              <span><kbd>P</kbd> Projector</span>
+              <span>Drag satellite (position) or velocity tip &bull; Wheel/Pinch zoom</span>
+            </div>
+          </div>
+
+          <!-- Energy Bars Card -->
+          <section class="card" aria-label="Orbital Energy Bars">
+            <div class="card__header">
+              <h2 class="card__title">Orbital Energy (KE, PE = &minus;GMm/r, Total E)</h2>
+              <span id="energy-drift-badge" class="badge badge--foundation">&Delta;E = 0.000%</span>
+            </div>
+            <div class="energy-bars">
+              <div class="energy-row">
+                <span class="energy-row__label"><span class="swatch-dot" style="background:#0d9488;"></span>Kinetic (KE &ge; 0)</span>
+                <div class="energy-bar-track"><div id="bar-ke" class="energy-bar-fill energy-bar-fill--ke"></div></div>
+                <span id="val-ke-bar" class="energy-row__val mono">0 J</span>
+              </div>
+              <div class="energy-row">
+                <span class="energy-row__label"><span class="swatch-dot" style="background:#7c3aed;"></span>Potential (|PE|)</span>
+                <div class="energy-bar-track"><div id="bar-pe" class="energy-bar-fill energy-bar-fill--pe"></div></div>
+                <span id="val-pe-bar" class="energy-row__val mono">0 J</span>
+              </div>
+              <div class="energy-row">
+                <span class="energy-row__label"><span class="swatch-dot" style="background:#2563eb;"></span>Total Energy (|E|)</span>
+                <div class="energy-bar-track"><div id="bar-etot" class="energy-bar-fill energy-bar-fill--tot"></div></div>
+                <span id="val-etot-bar" class="energy-row__val mono">0 J</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Mode-Specific Details (Kepler Equal Areas & Planet Table / Hohmann Summary) -->
+          <section id="kepler-extra-card" class="card hidden" aria-label="Kepler Equal Areas and Solar System Table">
+            <div class="card__header">
+              <h2 class="card__title">Kepler&rsquo;s 2nd &amp; 3rd Law Data</h2>
+              <span class="badge badge--core">Solar System T&sup2;/a&sup3; &approx; 1 yr&sup2;/AU&sup3;</span>
+            </div>
+            <div id="kepler-wedges-readout" class="kepler-wedges-box"></div>
+            <div style="overflow-x:auto;margin-top:0.65rem;">
+              <table class="planet-table">
+                <thead>
+                  <tr>
+                    <th>Planet</th>
+                    <th>a (AU)</th>
+                    <th>T (yr)</th>
+                    <th>T&sup2; / a&sup3;</th>
+                  </tr>
+                </thead>
+                <tbody id="planet-table-body"></tbody>
+              </table>
+            </div>
+            <div style="margin-top:0.9rem;">
+              <div class="card__header" style="margin-bottom:0.45rem;">
+                <h3 class="card__title" style="font-size:var(--font-size-sm);">Earth Satellites &amp; Moon (Click to Load Orbit)</h3>
+                <span class="badge badge--foundation">T&sup2;/a&sup3; &approx; 9.90&times;10⁻¹⁴ s&sup2;/km&sup3;</span>
+              </div>
+              <div style="overflow-x:auto;">
+                <table class="planet-table">
+                  <thead>
+                    <tr>
+                      <th>Satellite</th>
+                      <th>a (km)</th>
+                      <th>e</th>
+                      <th>Period T</th>
+                      <th>T&sup2;/a&sup3; (s&sup2;/km&sup3;)</th>
+                      <th>Preset</th>
+                    </tr>
+                  </thead>
+                  <tbody id="sat-table-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- Live Readouts -->
+          <section class="card" aria-label="Live Measurements">
+            <div class="card__header">
+              <h2 class="card__title">Live Orbital Telemetry &amp; Analytic Checks</h2>
+              <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">
+                <span id="orbit-class-badge" class="badge badge--foundation">Elliptical</span>
+                <span id="num-vs-formula-pill" class="check-pill">DOPRI5(4) vs Analytic: Exact</span>
+              </div>
+            </div>
+
+            <div class="readout-grid">
+              <div class="readout-item">
+                <div class="readout-item__label">Elapsed Time / Orbits</div>
+                <div id="out-time" class="readout-item__value">0.0 s (0 orbits)</div>
+              </div>
+              <div class="readout-item">
+                <div class="readout-item__label"><span class="swatch-dot" style="background:#64748b;"></span>Radius r / Altitude</div>
+                <div id="out-radius" class="readout-item__value">&mdash;</div>
+              </div>
+              <div class="readout-item">
+                <div class="readout-item__label"><span class="swatch-dot" style="background:#0d9488;"></span>Speed v</div>
+                <div id="out-speed" class="readout-item__value">&mdash;</div>
+              </div>
+              <div class="readout-item">
+                <div class="readout-item__label">Angular Mom. h = r v sin&phi;</div>
+                <div id="out-h" class="readout-item__value">&mdash;</div>
+              </div>
+              <div class="readout-item">
+                <div class="readout-item__label">KE / PE / Total E</div>
+                <div id="out-energy" class="readout-item__value">&mdash;</div>
+              </div>
+              <div class="readout-item">
+                <div class="readout-item__label">Eccentricity e &amp; Semi-major a</div>
+                <div id="out-ae" class="readout-item__value">&mdash;</div>
+              </div>
+              <div class="readout-item">
+                <div class="readout-item__label">Periapsis r_p / Apoapsis r_a</div>
+                <div id="out-rpra" class="readout-item__value">&mdash;</div>
+              </div>
+              <div class="readout-item">
+                <div class="readout-item__label">Period (Analytic / Measured)</div>
+                <div id="out-period" class="readout-item__value">&mdash;</div>
+              </div>
+              <div class="readout-item">
+                <div class="readout-item__label">Circular v_circ / Escape v_esc</div>
+                <div id="out-vcvEsc" class="readout-item__value">&mdash;</div>
+              </div>
+              <div class="readout-item">
+                <div class="readout-item__label">Specific Energy &epsilon;</div>
+                <div id="out-eps" class="readout-item__value">&mdash;</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Live Graphs -->
+          <section id="graphs-card" class="card projector-hide" aria-label="Live Graphs">
+            <div class="card__header">
+              <h2 class="card__title">Live Graphs (Hover or touch for crosshair)</h2>
+              <button id="btn-collapse-graphs" class="collapse-btn" type="button" aria-expanded="true">Collapse</button>
+            </div>
+            <div id="graphs-body" class="graphs-grid">
+              <div class="graph-box">
+                <h3 class="graph-box__title">1. Radius r vs Time</h3>
+                <div class="graph-canvas-wrap"><canvas id="graph-r"></canvas></div>
+              </div>
+              <div class="graph-box">
+                <h3 class="graph-box__title">2. Speed v vs Time</h3>
+                <div class="graph-canvas-wrap"><canvas id="graph-v"></canvas></div>
+              </div>
+              <div class="graph-box">
+                <h3 class="graph-box__title">3. KE, PE &amp; Total Energy vs Time</h3>
+                <div class="graph-canvas-wrap"><canvas id="graph-energy"></canvas></div>
+              </div>
+              <div class="graph-box">
+                <h3 class="graph-box__title">4. Speed v vs Radius r</h3>
+                <div class="graph-canvas-wrap"><canvas id="graph-vvsr"></canvas></div>
+              </div>
+              <div class="graph-box">
+                <h3 class="graph-box__title">5. Areal Velocity (dA/dt = &frac12;h) vs Time</h3>
+                <div class="graph-canvas-wrap"><canvas id="graph-areal"></canvas></div>
+              </div>
+              <div class="graph-box">
+                <h3 id="graph-special-title" class="graph-box__title">6. Effective Potential / Kepler Log-Log</h3>
+                <div class="graph-canvas-wrap"><canvas id="graph-special"></canvas></div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Right Controls Column -->
+        <aside class="controls-col projector-hide" aria-label="Simulation Controls">
+          <!-- Parameters & Presets -->
+          <section class="card">
+            <div class="card__header">
+              <h2 class="card__title">Parameters &amp; Presets</h2>
+              <span id="body-name-badge" class="badge badge--core">Earth</span>
+            </div>
+            <div id="params-controls" class="control-stack"></div>
+          </section>
+
+          <!-- Vector Overlays -->
+          <section class="card">
+            <div class="card__header">
+              <h2 class="card__title">Vectors &amp; Overlays</h2>
+              <button id="btn-collapse-vectors" class="collapse-btn" type="button" aria-expanded="true">Collapse</button>
+            </div>
+            <div id="vectors-body" class="toggle-grid"></div>
+          </section>
+
+          <!-- Predict Mode -->
+          <section class="card">
+            <div class="card__header">
+              <h2 class="card__title">Predict Before Launch</h2>
+              <button id="btn-collapse-predict" class="collapse-btn" type="button" aria-expanded="true">Collapse</button>
+            </div>
+            <div id="predict-body" class="control-stack">
+              <div class="field">
+                <label for="predict-outcome">Will the satellite stay in orbit, crash, or escape?</label>
+                <select id="predict-outcome" style="min-height:var(--tap-min);border-radius:var(--radius-sm);border:1px solid var(--border-strong);background:var(--bg-input);color:var(--text-primary);padding:0.4rem;">
+                  <option value="">Choose prediction...</option>
+                  <option value="orbit">Stay in orbit (Circular / Elliptical)</option>
+                  <option value="crash">Crash into surface</option>
+                  <option value="escape">Escape (Parabolic / Hyperbolic)</option>
+                </select>
+              </div>
+              <div class="predict-row">
+                <div class="field">
+                  <label for="predict-period">Estimated Period (s or classroom T)</label>
+                  <input id="predict-period" type="number" step="1" placeholder="e.g. 5545">
+                </div>
+                <button id="btn-predict-clear" class="btn btn--ghost" type="button">Clear</button>
+              </div>
+              <div id="predict-feedback" class="predict-result hidden"></div>
+            </div>
+          </section>
+
+          <!-- Compare Mode -->
+          <section class="card">
+            <div class="card__header">
+              <h2 class="card__title">Compare Mode (Ghost)</h2>
+              <span id="ghost-summary-badge" class="badge badge--neutral">Off</span>
+            </div>
+            <div id="compare-body" class="control-stack">
+              <div id="compare-toggle-wrap"></div>
+              <div id="compare-options" class="control-stack hidden">
+                <div id="ghost-controls" class="control-stack"></div>
+                <button id="btn-snapshot-ghost" class="btn" type="button">Copy Current Params to Ghost</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Formulas -->
+          <section id="formula-card" class="card">
+            <div class="card__header">
+              <h2 class="card__title">Step-by-Step Orbital Equations</h2>
+              <span id="formula-mode-badge" class="badge badge--core">Sandbox</span>
+            </div>
+            <div id="formula-content" class="formula-block"></div>
+          </section>
+        </aside>
+      </div>
+    </section>
+
+    <!-- PROBLEMS TAB -->
+    <section id="panel-problems" class="hidden" role="tabpanel" aria-labelledby="tab-problems">
+      <div id="problems-list" class="problems-wrap"></div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./orbits.js"></script>
+</body>
+</html>

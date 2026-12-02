@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RK4 Energy Conservation Test Suite</title>
+  <link rel="stylesheet" href="../shared/css/theme.css">
+  <link rel="stylesheet" href="../shared/css/layout.css">
+  <style>
+    .test-wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 3rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .test-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--font-size-sm);
+    }
+    .test-table th,
+    .test-table td {
+      text-align: left;
+      padding: 0.65rem 0.75rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .test-table th {
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: var(--font-size-xs);
+      text-transform: uppercase;
+    }
+    .status-pass {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: var(--radius-pill);
+      background: var(--success-soft);
+      color: var(--success);
+      font-weight: 700;
+      font-size: var(--font-size-xs);
+    }
+    .status-fail {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: var(--radius-pill);
+      background: var(--danger-soft);
+      color: var(--danger);
+      font-weight: 700;
+      font-size: var(--font-size-xs);
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="app-header__inner">
+      <div class="brand-group">
+        <a class="back-link" href="../sites/mechanics/sims/atwood/">&larr; Atwood Simulation</a>
+        <div class="sim-title-wrap">
+          <h1 class="sim-title">RK4 Energy Conservation Tests</h1>
+          <span class="badge badge--core">dt = 1/240 s &bull; 60 s Run</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="btn-rerun" class="btn btn--primary" type="button">Re-run Suite</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="test-wrap">
+    <section class="card">
+      <div class="card__header">
+        <h2 class="card__title">Verification Criteria</h2>
+        <span id="overall-badge" class="badge badge--neutral">Running...</span>
+      </div>
+      <p style="margin-bottom:0;color:var(--text-secondary);font-size:var(--font-size-sm);">
+        Each test runs <strong>60 simulated seconds</strong> (<strong>14,400</strong> fixed RK4 steps at <code>dt = 1/240 s</code>)
+        with zero friction and no stops hit. Total mechanical energy drift must stay strictly below <strong>0.01%</strong> (relative error &lt; <code>1e-4</code>).
+      </p>
+    </section>
+
+    <section class="card">
+      <div class="card__header">
+        <h2 class="card__title">Test Results</h2>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="test-table">
+          <thead>
+            <tr>
+              <th>Test Case</th>
+              <th>Initial E</th>
+              <th>Final E (60 s)</th>
+              <th>Max Rel. Drift</th>
+              <th>Threshold</th>
+              <th>Result</th>
+            </tr>
+          </thead>
+          <tbody id="test-rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { DEFAULT_FIXED_DT, createRK4Workspace, rk4Step } from '../shared/js/integrator.js';
+    import { createState, step, runEnergyConservationTest } from '../sites/mechanics/sims/atwood/atwood.js';
+    import { runEnergyConservationTest as runProjectileEnergyTest } from '../sites/mechanics/sims/projectile/projectile.js';
+    import { runCustomEnergyConservationTest as runCustomProjectileEnergyTest } from '../sites/mechanics/sims/projectile/customProjectile.js';
+    import { runEnergyConservationTest as runInclineEnergyTest } from '../sites/mechanics/sims/incline/incline.js';
+
+    const THRESHOLD = 1e-4; // 0.01%
+    const STEPS_60S = Math.round(60 / DEFAULT_FIXED_DT);
+
+    function runTests() {
+      const results = [];
+
+      // Test 1: Atwood Machine (massive pulley, unbounded run, friction = 0)
+      const t1 = runEnergyConservationTest();
+      results.push({
+        name: 'Atwood Machine (m₁=3, m₂=2, M=1.5 kg, friction=0, stops off)',
+        initialE: t1.initialEnergyJ,
+        finalE: t1.finalEnergyJ,
+        maxRelDrift: t1.maxRelativeDrift,
+        passed: t1.passed
+      });
+
+      // Test 2: Atwood Machine (equal masses moving at steady velocity)
+      const p2 = { m1: 4, m2: 4, M: 2, g: 9.8, friction: 0 };
+      const s2 = createState(p2, 0, 1.5);
+      const e2Init = s2.initialE;
+      let drift2 = 0;
+      for (let i = 0; i < STEPS_60S; i++) {
+        step(s2, DEFAULT_FIXED_DT, p2, { checkStops: false });
+        const d = Math.abs(s2.totalE - e2Init) / e2Init;
+        if (d > drift2) drift2 = d;
+      }
+      results.push({
+        name: 'Atwood Equilibrium Motion (m₁=4, m₂=4, M=2 kg, v₀=1.5 m/s)',
+        initialE: e2Init,
+        finalE: s2.totalE,
+        maxRelDrift: drift2,
+        passed: drift2 < THRESHOLD
+      });
+
+      // Test 3: Harmonic Oscillator (time-varying acceleration benchmark on shared RK4)
+      const k = 10;
+      const m = 1;
+      const y = new Float64Array([1.0, 0.0]); // x0 = 1 m, v0 = 0
+      const ws = createRK4Workspace(2);
+      const shoDeriv = (state, _t, out) => {
+        out[0] = state[1];
+        out[1] = -(k / m) * state[0];
+      };
+      const e3Init = 0.5 * k * y[0] * y[0] + 0.5 * m * y[1] * y[1];
+      let drift3 = 0;
+      let t = 0;
+      for (let i = 0; i < STEPS_60S; i++) {
+        rk4Step(y, t, DEFAULT_FIXED_DT, shoDeriv, ws);
+        t += DEFAULT_FIXED_DT;
+        const eNow = 0.5 * k * y[0] * y[0] + 0.5 * m * y[1] * y[1];
+        const d = Math.abs(eNow - e3Init) / e3Init;
+        if (d > drift3) drift3 = d;
+      }
+      const e3Final = 0.5 * k * y[0] * y[0] + 0.5 * m * y[1] * y[1];
+      results.push({
+        name: 'Shared RK4 Non-linear/Oscillatory Check (SHO k=10, m=1, ~30 cycles)',
+        initialE: e3Init,
+        finalE: e3Final,
+        maxRelDrift: drift3,
+        passed: drift3 < THRESHOLD
+      });
+
+      // Test 4: Projectile Motion (u=30, angle=45, h0=10, drag off, stops off)
+      const t4 = runProjectileEnergyTest();
+      results.push({
+        name: 'Projectile Motion (u=30, θ=45°, h₀=10 m, drag=off, stops off)',
+        initialE: t4.initialEnergyJ,
+        finalE: t4.finalEnergyJ,
+        maxRelDrift: t4.maxRelativeDrift,
+        passed: t4.passed
+      });
+
+      // Test 5: Projectile Custom Mode (zero drag, zero wind, stops off)
+      const t5 = runCustomProjectileEnergyTest();
+      results.push({
+        name: 'Projectile Custom Mode (wind=off, drag=off, stops off)',
+        initialE: t5.initialEnergyJ,
+        finalE: t5.finalEnergyJ,
+        maxRelDrift: t5.maxRelativeDrift,
+        passed: t5.passed
+      });
+
+      // Test 6: Block on an Incline (frictionless, stops off)
+      const t6 = runInclineEnergyTest(false);
+      results.push({
+        name: 'Block on an Incline (θ=37°, frictionless, stops off)',
+        initialE: t6.initialEnergyJ,
+        finalE: t6.finalTotalJ,
+        maxRelDrift: t6.maxRelativeDrift,
+        passed: t6.passed
+      });
+
+      // Test 7: Block on an Incline (WITH kinetic friction: KE + PE + Heat conserved)
+      const t7 = runInclineEnergyTest(true);
+      results.push({
+        name: 'Block on an Incline + Kinetic Friction (KE + PE + Heat, μ_k=0.25)',
+        initialE: t7.initialEnergyJ,
+        finalE: t7.finalTotalJ,
+        maxRelDrift: t7.maxRelativeDrift,
+        passed: t7.passed
+      });
+
+      const tbody = document.getElementById('test-rows');
+      tbody.innerHTML = '';
+      let allPass = true;
+      for (const r of results) {
+        if (!r.passed) allPass = false;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${r.name}</td>
+          <td class="mono">${r.initialE.toFixed(6)} J</td>
+          <td class="mono">${r.finalE.toFixed(6)} J</td>
+          <td class="mono">${(r.maxRelDrift * 100).toFixed(8)}%</td>
+          <td class="mono">&lt; 0.01000000%</td>
+          <td><span class="${r.passed ? 'status-pass' : 'status-fail'}">${r.passed ? 'PASS' : 'FAIL'}</span></td>
+        `;
+        tbody.appendChild(tr);
+      }
+
+      const overallBadge = document.getElementById('overall-badge');
+      overallBadge.className = `badge ${allPass ? 'badge--foundation' : 'badge--advanced'}`;
+      overallBadge.textContent = allPass ? `ALL ${results.length} TESTS PASSED` : 'TEST FAILURE';
+      window.__energyTestResults = { allPass, results };
+    }
+
+    document.getElementById('btn-rerun').addEventListener('click', runTests);
+    runTests();
+  </script>
+</body>
+</html>

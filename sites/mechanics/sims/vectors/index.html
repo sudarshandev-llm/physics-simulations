@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vector Addition &amp; Resolution — Mechanics Interactive Lab</title>
+  <script>
+    if (!location.pathname.endsWith('/') && !location.pathname.endsWith('.html')) {
+      location.replace(location.pathname + '/' + location.search + location.hash);
+    }
+  </script>
+  <link rel="stylesheet" href="../../../../shared/css/theme.css">
+  <link rel="stylesheet" href="../../../../shared/css/layout.css">
+  <link rel="stylesheet" href="./vectors-sim.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="app-header__inner">
+      <div class="brand-group">
+        <a class="back-link projector-hide" href="../../">&larr; Mechanics</a>
+        <div class="sim-title-wrap">
+          <h1 class="sim-title">Vector Addition &amp; Resolution</h1>
+          <span class="badge badge--foundation">Foundation</span>
+          <span class="badge badge--core">Core Options</span>
+        </div>
+      </div>
+
+      <div class="tab-bar projector-hide" role="tablist" aria-label="Simulation views">
+        <button id="tab-sim" class="tab-btn" type="button" role="tab" aria-selected="true" aria-controls="panel-sim">Simulation</button>
+        <button id="tab-problems" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="panel-problems">Problems (3)</button>
+      </div>
+
+      <div class="header-actions">
+        <button id="btn-share" class="btn projector-hide" type="button" title="Copy shareable URL">Share</button>
+        <button id="btn-projector" class="btn" type="button" aria-pressed="false" title="Toggle Projector Mode (P)">Projector</button>
+        <button id="btn-screenshot" class="btn projector-hide" type="button" title="Save PNG screenshot">Screenshot</button>
+        <button id="btn-record" class="btn projector-hide" type="button" title="Record WebM video clip">Record</button>
+        <button id="btn-theme" class="btn projector-hide" type="button" title="Switch light/dark theme">Theme</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+    <!-- SIMULATION TAB -->
+    <section id="panel-sim" role="tabpanel" aria-labelledby="tab-sim">
+      <div id="problem-active-banner" class="problem-active-banner projector-hide hidden" style="margin-bottom: 1rem;">
+        <span id="problem-active-text"></span>
+        <button id="btn-back-to-problems" class="btn btn--ghost" type="button">Back to Problems</button>
+      </div>
+
+      <!-- 4 Mode Tabs at the top of the sim (Standard Mode) -->
+      <nav id="vec-mode-tabs" class="vec-mode-tabs projector-hide" role="tablist" aria-label="Vector simulation modes">
+        <button id="mode-tab-addition" class="vec-mode-tab" type="button" role="tab" data-mode="addition" aria-selected="true">
+          <span class="vec-mode-tab__num">1</span>
+          <span>Addition (A + B)</span>
+        </button>
+        <button id="mode-tab-subtraction" class="vec-mode-tab" type="button" role="tab" data-mode="subtraction" aria-selected="false">
+          <span class="vec-mode-tab__num">2</span>
+          <span>Subtraction (A &minus; B)</span>
+        </button>
+        <button id="mode-tab-resolution" class="vec-mode-tab" type="button" role="tab" data-mode="resolution" aria-selected="false">
+          <span class="vec-mode-tab__num">3</span>
+          <span>Resolution (Components)</span>
+        </button>
+        <button id="mode-tab-multiple" class="vec-mode-tab" type="button" role="tab" data-mode="multiple" aria-selected="false">
+          <span class="vec-mode-tab__num">4</span>
+          <span>Multiple Vectors (Polygon)</span>
+        </button>
+      </nav>
+
+      <div class="sim-grid">
+        <!-- Left Column: Interactive Grid Canvas, Readouts, Curve Graph -->
+        <div class="stage-col">
+          <div class="card canvas-card">
+            <div id="custom-workbench-bar" class="workbench-bar projector-hide hidden">
+              <div class="workbench-tools">
+                <button id="wb-add-vector" class="btn wb-btn wb-btn--create" type="button">+ Vector</button>
+                <button id="wb-add-node" class="btn wb-btn wb-btn--create" type="button">+ Anchor Node</button>
+                <button id="wb-add-equilibrant" class="btn wb-btn wb-btn--create" type="button">+ Equilibrant (&minus;R)</button>
+                <button id="wb-delete-selected" class="btn btn--ghost wb-btn" type="button" disabled>Delete</button>
+                <button id="wb-clear-canvas" class="btn btn--ghost wb-btn" type="button">Reset Scene</button>
+              </div>
+              <div id="wb-hint" class="workbench-hint">Tap any vector to select &bull; Drag tip (magnitude &amp; angle) or tail (snap to node) &bull; 2-finger pinch scales selected vector or zooms grid.</div>
+            </div>
+
+            <div class="canvas-toolbar projector-hide">
+              <div id="toolbar-mode-actions" class="canvas-toolbar__group"></div>
+              <div class="canvas-toolbar__group canvas-toolbar__zoom">
+                <button id="btn-zoom-out" class="btn btn--ghost toolbar-icon-btn" type="button" title="Zoom out" aria-label="Zoom out">&minus;</button>
+                <button id="btn-autofit" class="btn btn--ghost toolbar-fit-btn" type="button" title="Auto-fit all vectors in view">Auto-fit</button>
+                <button id="btn-zoom-in" class="btn btn--ghost toolbar-icon-btn" type="button" title="Zoom in" aria-label="Zoom in">+</button>
+              </div>
+            </div>
+
+            <div class="canvas-stage vec-canvas-stage">
+              <div id="stage-banner" class="stage-banner hidden" role="status" aria-live="polite"></div>
+              <canvas id="sim-canvas" aria-label="Interactive Vector Grid Canvas"></canvas>
+            </div>
+
+            <div class="transport-bar">
+              <div class="transport-buttons">
+                <button id="btn-replay" class="btn btn--primary" type="button" title="Replay construction animation (Space)">Replay construction</button>
+                <button id="btn-reset" class="btn" type="button" title="Reset vectors and view (R)">Reset</button>
+                <button id="btn-clear-canvas" class="btn btn--ghost projector-hide" type="button" title="Clear vectors and ink from canvas">Clear Canvas</button>
+                <button id="btn-annotate" class="btn" type="button" aria-pressed="false" title="Smartboard Pen (D)">Draw Pen</button>
+                <button id="btn-ink-color" class="btn hidden" type="button" title="Cycle ink color">Ink: Red</button>
+                <button id="btn-ink-clear" class="btn btn--ghost hidden" type="button" title="Clear smartboard drawings">Clear Ink</button>
+                <button id="btn-projector-exit" class="btn projector-only" type="button">Exit Projector (P)</button>
+              </div>
+              <div id="zoom-readout-pill" class="badge badge--neutral mono projector-hide">1 unit = 26 px</div>
+            </div>
+
+            <div class="shortcut-hint projector-hide">
+              <span><kbd>1</kbd>–<kbd>4</kbd> Switch Mode</span>
+              <span><kbd>Space</kbd> Replay</span>
+              <span><kbd>R</kbd> Reset</span>
+              <span><kbd>P</kbd> Projector</span>
+              <span><kbd>D</kbd> Draw Pen</span>
+              <span>Drag tip (mag &amp; angle) or tail (move) &bull; Wheel or pinch to zoom</span>
+            </div>
+          </div>
+
+          <!-- Live Vector Readout Panel -->
+          <section class="card" aria-label="Vector Readouts">
+            <div class="card__header">
+              <h2 class="card__title">Vector Readouts</h2>
+              <span id="readout-status-badge" class="badge badge--neutral mono">Ready</span>
+            </div>
+            <div id="vector-readouts" class="vec-readout-list"></div>
+          </section>
+
+          <!-- Curve Graph Card (Addition & Resolution modes) -->
+          <section id="graph-card" class="card projector-hide" aria-label="Relationship Graph">
+            <div class="card__header">
+              <h2 id="graph-card-title" class="card__title">Resultant |R| vs Angle &theta; (0° to 180°)</h2>
+              <span id="graph-marker-badge" class="badge badge--neutral mono"></span>
+            </div>
+            <div class="graph-canvas-wrap vec-graph-wrap">
+              <canvas id="vec-graph-canvas" aria-label="Vector Relationship Curve Graph"></canvas>
+            </div>
+          </section>
+        </div>
+
+        <!-- Right Column: Presets, Sliders, Mode Controls, Grid/Display Toggles, Predict, Formulas -->
+        <aside class="controls-col projector-hide" aria-label="Vector Controls">
+          <!-- Presets & Vector Controls -->
+          <section class="card">
+            <div class="card__header">
+              <h2 id="controls-card-title" class="card__title">Vectors &amp; Presets</h2>
+              <div style="display:flex;align-items:center;gap:0.4rem;">
+                <button id="btn-replay-demo" class="collapse-btn" type="button" title="Watch guided walkthrough demo">Demo</button>
+                <button id="btn-add-vector" class="btn btn--primary hidden" type="button">+ Add vector</button>
+              </div>
+            </div>
+            <div class="mode-switch" role="group" aria-label="Simulation mode">
+              <button id="btn-mode-standard" class="mode-switch__btn" type="button" aria-pressed="true">Standard</button>
+              <button id="btn-mode-custom" class="mode-switch__btn" type="button" aria-pressed="false">Custom Mode</button>
+            </div>
+            <div id="standard-controls-wrap" class="control-stack">
+              <div id="preset-select-wrap"></div>
+              <div id="mode-specific-controls" class="control-stack"></div>
+              <div id="vector-sliders" class="vec-sliders-list"></div>
+            </div>
+            <div id="custom-builder-panel" class="custom-builder hidden"></div>
+          </section>
+
+          <!-- Grid & Display Options -->
+          <section class="card">
+            <div class="card__header">
+              <h2 class="card__title">Grid &amp; Display</h2>
+              <button id="btn-collapse-display" class="collapse-btn" type="button" aria-expanded="true">Collapse</button>
+            </div>
+            <div id="display-body" class="control-stack">
+              <div id="grid-unit-wrap"></div>
+              <div id="display-toggles" class="toggle-grid"></div>
+            </div>
+          </section>
+
+          <!-- Predict Mode -->
+          <section id="predict-card" class="card">
+            <div class="card__header">
+              <h2 class="card__title">Predict Before Showing R</h2>
+              <button id="btn-collapse-predict" class="collapse-btn" type="button" aria-expanded="true">Collapse</button>
+            </div>
+            <div id="predict-body" class="control-stack">
+              <div id="predict-toggle-wrap"></div>
+              <div class="predict-est-row">
+                <div class="field">
+                  <label for="predict-r-input">Predicted magnitude |R|</label>
+                  <input id="predict-r-input" type="number" step="0.01" min="0" placeholder="e.g. 5.00">
+                </div>
+                <button id="btn-predict-check" class="btn btn--primary" type="button">Check &amp; Reveal</button>
+                <button id="btn-predict-clear" class="btn btn--ghost" type="button">Clear</button>
+              </div>
+              <div id="predict-feedback" class="predict-result hidden"></div>
+            </div>
+          </section>
+
+          <!-- Formula Panel -->
+          <section id="formula-card" class="card">
+            <div class="card__header">
+              <h2 class="card__title">Live Formulas &amp; Calculation</h2>
+              <span id="formula-mode-badge" class="badge badge--core">Addition</span>
+            </div>
+            <div id="formula-content" class="formula-block"></div>
+          </section>
+        </aside>
+      </div>
+    </section>
+
+    <!-- PROBLEMS TAB -->
+    <section id="panel-problems" class="hidden" role="tabpanel" aria-labelledby="tab-problems">
+      <div id="problems-list" class="problems-wrap"></div>
+    </section>
+  </main>
+
+  <!-- Auto-Playing Visual Video Demo Modal Layer -->
+  <div id="video-demo-layer" class="video-demo-layer hidden" role="dialog" aria-modal="true" aria-labelledby="demo-video-title">
+    <div class="video-demo-card">
+      <div class="video-demo-header">
+        <div class="video-demo-title-group">
+          <span id="demo-mode-pill" class="badge badge--core">Auto Demo</span>
+          <h2 id="demo-video-title" class="video-demo-title">Vector Addition &amp; Resolution &mdash; Visual Auto Demo</h2>
+        </div>
+        <button id="btn-demo-skip" class="btn btn--ghost" type="button">Skip Demo</button>
+      </div>
+
+      <div class="video-demo-screen">
+        <canvas id="demo-video-canvas" aria-label="Animated Simulation Walkthrough"></canvas>
+        <div id="demo-caption-bar" class="video-demo-caption">Loading visual demo...</div>
+      </div>
+
+      <div class="video-demo-controls">
+        <button id="btn-demo-playpause" class="btn video-demo-ctrl-btn" type="button" aria-label="Pause demo">Pause</button>
+        <button id="btn-demo-replay" class="btn btn--ghost video-demo-ctrl-btn" type="button" aria-label="Replay demo">Replay</button>
+        <div id="demo-timeline" class="video-demo-timeline" role="slider" aria-label="Demo playback progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+          <div id="demo-timeline-fill" class="video-demo-timeline__fill"></div>
+        </div>
+        <span id="demo-time-label" class="video-demo-time mono">0:00 / 0:09</span>
+        <button id="btn-demo-done" class="btn btn--primary" type="button">Start Using</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./vectors-sim.js"></script>
+</body>
+</html>

@@ -1,0 +1,337 @@
+/* ==========================================================================
+   Physics Lab Design System — theme.css
+   Design tokens, light/dark themes, typography, projector mode, and utilities.
+   ========================================================================== */
+
+:root {
+  /* Typography */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-base: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.375rem;
+  --font-size-2xl: 1.75rem;
+
+  /* Spacing & Sizing */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 9999px;
+  --tap-min: 44px;
+
+  /* Light Theme Palette (Clean White Default) */
+  --bg-page: #ffffff;
+  --bg-surface: #ffffff;
+  --bg-surface-alt: #f8fafc;
+  --bg-canvas: #ffffff;
+  --bg-input: #f1f5f9;
+  --bg-hover: #e2e8f0;
+  --ease-glide: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --text-inverse: #ffffff;
+
+  --border-subtle: #e2e8f0;
+  --border-strong: #cbd5e1;
+
+  /* Brand & Accent */
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --accent-soft: rgba(37, 99, 235, 0.12);
+
+  --success: #15803d;
+  --success-soft: rgba(21, 128, 61, 0.12);
+  --warning: #b45309;
+  --warning-soft: rgba(180, 83, 9, 0.12);
+  --danger: #dc2626;
+  --danger-soft: rgba(220, 38, 38, 0.12);
+
+  /* Physics Semantic Vector Colors (Consistent across all sims) */
+  --vec-weight: #dc2626;       /* Red */
+  --vec-tension: #2563eb;      /* Blue */
+  --vec-velocity: #16a34a;     /* Green */
+  --vec-accel: #ea580c;        /* Orange */
+  --vec-netforce: #7c3aed;     /* Violet */
+
+  /* Graph & Canvas Helpers */
+  --canvas-grid: rgba(15, 23, 42, 0.08);
+  --canvas-axis: #64748b;
+  --canvas-structure: #334155;
+  --canvas-rope: #475569;
+  --canvas-pulley-fill: #e2e8f0;
+  --canvas-pulley-stroke: #1e293b;
+  --canvas-mass1: #2563eb;
+  --canvas-mass2: #0d9488;
+  --canvas-floor: #94a3b8;
+  --canvas-ghost: rgba(100, 116, 139, 0.42);
+
+  /* Difficulty Badges */
+  --badge-foundation-bg: #dcfce7;
+  --badge-foundation-fg: #166534;
+  --badge-core-bg: #dbeafe;
+  --badge-core-fg: #1e40af;
+  --badge-advanced-bg: #fae8ff;
+  --badge-advanced-fg: #6b21a8;
+
+  /* Elevation */
+  --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.07);
+  --shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.10);
+}
+
+/* Explicit Dark Theme Override (via Theme toggle) */
+:root[data-theme="dark"] {
+  --bg-page: #0b1120;
+  --bg-surface: #131c31;
+  --bg-surface-alt: #182238;
+  --bg-canvas: #0f172a;
+  --bg-input: #1e293b;
+  --bg-hover: #293548;
+
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --text-inverse: #0f172a;
+
+  --border-subtle: #263248;
+  --border-strong: #3b4b68;
+
+  --accent: #3b82f6;
+  --accent-hover: #60a5fa;
+  --accent-soft: rgba(59, 130, 246, 0.18);
+
+  --success: #4ade80;
+  --success-soft: rgba(74, 222, 128, 0.16);
+  --warning: #fbbf24;
+  --warning-soft: rgba(251, 191, 36, 0.16);
+  --danger: #f87171;
+  --danger-soft: rgba(248, 113, 113, 0.16);
+
+  --vec-weight: #f87171;
+  --vec-tension: #60a5fa;
+  --vec-velocity: #4ade80;
+  --vec-accel: #fb923c;
+  --vec-netforce: #a78bfa;
+
+  --canvas-grid: rgba(241, 245, 249, 0.09);
+  --canvas-axis: #94a3b8;
+  --canvas-structure: #cbd5e1;
+  --canvas-rope: #cbd5e1;
+  --canvas-pulley-fill: #334155;
+  --canvas-pulley-stroke: #e2e8f0;
+  --canvas-mass1: #3b82f6;
+  --canvas-mass2: #14b8a6;
+  --canvas-floor: #475569;
+  --canvas-ghost: rgba(148, 163, 184, 0.45);
+
+  --badge-foundation-bg: rgba(34, 197, 94, 0.2);
+  --badge-foundation-fg: #86efac;
+  --badge-core-bg: rgba(59, 130, 246, 0.2);
+  --badge-core-fg: #93c5fd;
+  --badge-advanced-bg: rgba(192, 132, 252, 0.2);
+  --badge-advanced-fg: #e9d5ff;
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 14px 32px rgba(0, 0, 0, 0.55);
+}
+
+/* Projector Mode: High contrast + Large readable fonts for classroom projection */
+:root[data-projector="true"] {
+  --font-size-xs: 0.95rem;
+  --font-size-sm: 1.1rem;
+  --font-size-base: 1.25rem;
+  --font-size-lg: 1.45rem;
+  --font-size-xl: 1.75rem;
+  --font-size-2xl: 2.2rem;
+
+  --bg-page: #050814;
+  --bg-surface: #0b1224;
+  --bg-surface-alt: #101933;
+  --bg-canvas: #070d1c;
+  --bg-input: #1e293b;
+  --bg-hover: #334155;
+  --text-primary: #ffffff;
+  --text-secondary: #e2e8f0;
+  --text-muted: #cbd5e1;
+  --text-inverse: #050814;
+  --border-subtle: #334155;
+  --border-strong: #64748b;
+
+  --vec-weight: #ff5a5a;
+  --vec-tension: #60a5fa;
+  --vec-velocity: #4ade80;
+  --vec-accel: #fb923c;
+  --vec-netforce: #c084fc;
+}
+
+/* Base Reset */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--font-size-base);
+  line-height: 1.5;
+  color: var(--text-primary);
+  background: var(--bg-page);
+  min-height: 100vh;
+}
+
+h1, h2, h3, h4, p {
+  margin-top: 0;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+.mono,
+.tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Focus visibility for keyboard accessibility */
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Difficulty Badges (Foundation, Core, Advanced only) */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.22rem 0.65rem;
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.badge--foundation {
+  background: var(--badge-foundation-bg);
+  color: var(--badge-foundation-fg);
+}
+
+.badge--core {
+  background: var(--badge-core-bg);
+  color: var(--badge-core-fg);
+}
+
+.badge--advanced {
+  background: var(--badge-advanced-bg);
+  color: var(--badge-advanced-fg);
+}
+
+.badge--neutral {
+  background: var(--bg-input);
+  color: var(--text-secondary);
+}
+
+/* Smooth Glide, Slide & Fade Animations */
+@keyframes glideFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes glideFadeDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes fadeInSoft {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes dockGlideUp {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 14px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gravity &amp; Orbits — Physics Interactive Lab</title>
+  <script>
+    if (!location.pathname.endsWith('/') && !location.pathname.endsWith('.html')) {
+      location.replace(location.pathname + '/' + location.search + location.hash);
+    }
+  </script>
+  <link rel="stylesheet" href="../../shared/css/theme.css">
+  <link rel="stylesheet" href="../../shared/css/layout.css">
+  <style>
+    .mech-wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 3rem;
+    }
+    .mech-hero {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 1.5rem;
+    }
+    .mech-hero h1 {
+      font-size: var(--font-size-2xl);
+      margin-bottom: 0.4rem;
+    }
+    .mech-hero p {
+      color: var(--text-secondary);
+      margin-bottom: 0;
+      max-width: 70ch;
+    }
+    .chapters-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1rem;
+    }
+    .chapter-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+    .chapter-card__head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .chapter-card__title {
+      margin: 0;
+      font-size: var(--font-size-lg);
+      font-weight: 700;
+    }
+    .chapter-card__desc {
+      margin: 0;
+      font-size: var(--font-size-sm);
+      color: var(--text-secondary);
+    }
+    .sim-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      margin-top: 0.25rem;
+    }
+    .sim-link-card {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      padding: 0.9rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--text-primary);
+      text-decoration: none;
+      min-height: var(--tap-min);
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    .sim-link-card:hover {
+      text-decoration: none;
+      background: var(--bg-hover);
+      transform: translateY(-1px);
+    }
+    .sim-link-card__top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .sim-link-card__name {
+      font-weight: 700;
+      font-size: var(--font-size-base);
+    }
+    .sim-link-card__meta {
+      font-size: var(--font-size-xs);
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="app-header__inner">
+      <div class="brand-group">
+        <a class="back-link" href="../../">&larr; All Sites</a>
+        <div class="sim-title-wrap">
+          <span class="sim-title">Gravity &amp; Orbital Mechanics</span>
+          <span class="badge badge--foundation">Foundation</span>
+          <span class="badge badge--core">Core</span>
+          <span class="badge badge--advanced">Advanced</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <a class="btn btn--ghost" href="../../tests/orbits.test.html">Orbits Accuracy Test</a>
+        <button id="theme-toggle-btn" type="button" class="btn">Theme</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mech-wrap">
+    <section class="mech-hero">
+      <h1>Gravitation &amp; Orbital Mechanics</h1>
+      <p>
+        Explore Newton&rsquo;s law of universal gravitation, Kepler&rsquo;s three laws, escape velocity energy wells,
+        Hohmann orbital transfers, and interactive 3D orbit tilt powered by an adaptive Dormand-Prince RK5(4) integrator.
+      </p>
+    </section>
+
+    <section aria-label="Gravity Chapters" class="chapters-grid">
+      <article class="chapter-card">
+        <div class="chapter-card__head">
+          <h2 class="chapter-card__title">Gravitation</h2>
+          <span class="badge badge--core">1 Live</span>
+        </div>
+        <p class="chapter-card__desc">
+          Two-body Newtonian orbits, Kepler&rsquo;s equal-areas &amp; T&sup2; vs a&sup3; laws, escape velocity, Hohmann transfers, and 3D orbital planes.
+        </p>
+        <div class="sim-list">
+          <a class="sim-link-card" href="./sims/orbits/">
+            <div class="sim-link-card__top">
+              <span class="sim-link-card__name">Gravitation &amp; Orbits</span>
+              <span class="badge badge--core">Core &bull; Foundation &amp; Advanced Options</span>
+            </div>
+            <span class="sim-link-card__meta">
+              Orbit Sandbox, Kepler&rsquo;s Laws (equal-area wedges &amp; T&sup2;/a&sup3; log-log), Escape Velocity, Hohmann Transfer, and 3D Three.js view.
+            </span>
+          </a>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    const root = document.documentElement;
+    const btn = document.getElementById('theme-toggle-btn');
+    const saved = localStorage.getItem('physics-sim-theme');
+    if (saved === 'light' || saved === 'dark') {
+      root.setAttribute('data-theme', saved);
+    }
+    btn.addEventListener('click', () => {
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const current = root.getAttribute('data-theme') || (prefersDark ? 'dark' : 'light');
+      const next = current === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      localStorage.setItem('physics-sim-theme', next);
+    });
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('../../sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>
