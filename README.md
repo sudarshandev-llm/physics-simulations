@@ -2,7 +2,7 @@
 
 > *"What if our mentors used live physics simulations instead of static drawings — complete with an inbuilt writing board right on top of the canvas?"*
 
-A zero-build, offline-capable interactive physics simulation suite built with vanilla HTML, CSS, ES modules, Canvas 2D, and local Three.js (`r170`) for students, teachers, and mentors across **Foundation**, **Core**, and **Advanced** levels (**AI Used:** Gemini CLI 4 Hydrogen).
+A zero-build, offline-capable interactive physics simulation suite built with vanilla HTML, CSS, ES modules, Canvas 2D, and local Three.js (`r170`) for students, teachers, and mentors across **Foundation**, **Core**, and **Advanced** levels (**Human Coded:** 56% • **AI Used:** 44% — Gemini CLI 4 Hydrogen).
 
 - **Live Site (Vercel):** https://physicssimulation-sand.vercel.app/
 - **GitHub Pages:** https://sudarshandev-llm.github.io/physics-simulations/
