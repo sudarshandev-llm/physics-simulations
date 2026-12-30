@@ -64,10 +64,6 @@ To regenerate `sitemap.xml` after adding a simulation (see [`docs/NEW_SIMULATION
 node scripts/generate-sitemap.js
 ```
 
-## What I Learned
-
-_To be added by Sudarshan Hadmode._
-
 ## Credits
 
 Created by Sudarshan Hadmode.
