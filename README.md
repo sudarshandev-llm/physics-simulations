@@ -1,39 +1,54 @@
 # Physics Interactive Lab
 
-> *"What if our mentors used live physics simulations instead of static drawings — complete with an inbuilt writing board right on top of the canvas?"*
+Zero-build, offline-capable physics simulations (mechanics and 3D orbits) with `RK4`/`DOPRI5(4)` integrators and inbuilt smartboard annotation tools for students and teachers.
 
-A zero-build, offline-capable interactive physics simulation suite built with vanilla HTML, CSS, ES modules, Canvas 2D, and local Three.js (`r170`) for students, teachers, and mentors across **Foundation**, **Core**, and **Advanced** levels (**Human Coded:** 56% • **AI Used:** 44% — Gemini CLI 4 Hydrogen).
+**Live Demo:** [https://physicssimulation-sand.vercel.app/](https://physicssimulation-sand.vercel.app/) · **GitHub Pages:** [https://sudarshandev-llm.github.io/physics-simulations/](https://sudarshandev-llm.github.io/physics-simulations/)
 
-- **Live Site (Vercel):** https://physicssimulation-sand.vercel.app/
-- **GitHub Pages:** https://sudarshandev-llm.github.io/physics-simulations/
+---
 
-## Why I Built This
+## Screenshots
 
-I imagined a classroom where mentors don't just draw static diagrams on a board — instead, they run accurate real-time simulations (`RK4` and adaptive `DOPRI5(4)`) and annotate directly on top of them using an **inbuilt Smartboard Writing Board** (Pen, Eraser, Color Swatches, Custom Color Picker, Stroke Sizes, Undo/Clear) and **Projector Mode**.
+| Home | Mechanics Hub | Gravitation & 3D Orbits |
+| :---: | :---: | :---: |
+| ![Physics Interactive Lab Home](images/home.png) | ![Mechanics Lab](images/mechanics.png) | ![3D Orbits](images/orbits.png) |
 
-## Interactive Simulations (Live)
+---
 
-### Mechanics (`/sites/mechanics/`)
-- **Vector Addition & Resolution** (`/sites/mechanics/sims/vectors/`) — 2D components, head-to-tail & parallelogram addition, dot product
-- **Projectile Motion** (`/sites/mechanics/sims/projectile/`) — Parabolic trajectories, range, cliff launches, quadratic air drag
-- **Block on an Incline** (`/sites/mechanics/sims/incline/`) — Two-segment track, static/kinetic friction, live free-body diagram
-- **Atwood Machine** (`/sites/mechanics/sims/atwood/`) — Coupled pulley dynamics, rope tension, pulley inertia, energy conservation
-- **1D Collisions** (`/sites/mechanics/sims/collisions-1d/`) — Elastic & inelastic collisions, coefficient of restitution, momentum
-- **Vertical Circle** (`/sites/mechanics/sims/vertical-circle/`) — String, rigid rod, loop track, water bucket, slack-string release
+## Features
 
-### Gravitation & Orbits (`/sites/gravity/`)
-- **Gravitation & Orbits** (`/sites/gravity/sims/orbits/`) — Adaptive `DOPRI5(4)` orbits, Kepler's 3 laws, escape velocity, Hohmann transfers, real satellite presets (ISS, GPS, GEO, Molniya, Moon), and a **3D Earth view** built with Three.js and NASA-derived Earth textures (day, night city lights, ocean specular mask, normal map, clouds, and atmosphere Fresnel shader).
+- **Mechanics Lab (`/sites/mechanics/`)**:
+  - **Vector Addition & Resolution**: 2D components, head-to-tail and parallelogram addition, dot product.
+  - **Projectile Motion**: Parabolic trajectories, range, cliff launches, quadratic air drag.
+  - **Block on an Incline**: Two-segment track, static/kinetic friction, live free-body diagram.
+  - **Atwood Machine**: Coupled pulley dynamics, rope tension, pulley inertia, energy conservation.
+  - **1D Collisions**: Elastic and inelastic collisions, coefficient of restitution, momentum.
+  - **Vertical Circle**: String, rigid rod, loop track, water bucket, slack-string release.
+- **Gravitation & Orbits (`/sites/gravity/`)**: Adaptive `DOPRI5(4)` orbits, Kepler's laws, escape velocity, Hohmann transfers, satellite presets (ISS, GPS, GEO, Molniya, Moon), and a Three.js 3D Earth view with day/night, specular, normal, cloud, and atmosphere layers.
+- **Classroom Tools**: Inbuilt Smartboard Writing Board (pen, eraser, swatches, stroke sizes, undo/clear) and Projector Mode.
+- **Offline Support**: Service Worker caching (`sw.js`).
+- **Verification Tests**: Browser tests at `/tests/energy.test.html` and `/tests/orbits.test.html`.
 
-## Planning & Coming Soon
+## Tech Stack
 
-- **Waves & Oscillations** — Simple harmonic motion, damped & driven oscillators, standing waves, Doppler effect
-- **Thermodynamics** — Ideal gas kinetics, PV indicator diagrams, isothermal & adiabatic cycles, heat engines
-- **Electromagnetism** — Electric fields, Gauss & Kirchhoff circuits, RC/RLC transients, magnetic induction
-- **Optics & Modern Physics** — Ray tracing, interference & diffraction, photoelectric effect, atomic transitions
+- **Core:** Vanilla HTML5, CSS3, ES6 Modules (zero build step)
+- **Rendering:** HTML5 Canvas 2D and local Three.js (`r170`)
+- **Offline:** Service Worker (`sw.js`)
+- **Hosting:** Vercel (`physicssimulation-sand.vercel.app`)
 
-## Running Locally
+## System Architecture
 
-Because the site uses native ES modules (`<script type="module">`) and a Service Worker, serve the monorepo root over HTTP:
+```mermaid
+flowchart TB
+    ROOT[index.html + Service Worker] --> MECH[/sites/mechanics/sims/*/]
+    ROOT --> GRAV[/sites/gravity/sims/orbits/]
+    MECH --> RK4[RK4 Integrator + Canvas 2D + Smartboard Overlay]
+    GRAV --> DOPRI[Adaptive DOPRI5(4) Integrator + Three.js r170 3D Earth]
+    TESTS[/tests/energy & orbits/] --> MECH & GRAV
+```
+
+## Getting Started
+
+Serve the repository root over HTTP (required for ES modules and the Service Worker):
 
 ```bash
 npx serve .
@@ -41,25 +56,18 @@ npx serve .
 python -m http.server 4173 --bind 127.0.0.1
 ```
 
-Then open `http://127.0.0.1:4173/`.
+Open `http://127.0.0.1:4173/`.
 
-## Verifying Physics Accuracy
+To regenerate `sitemap.xml` after adding a simulation (see [`docs/NEW_SIMULATION.md`](docs/NEW_SIMULATION.md)):
 
-Open `/tests/energy.test.html` or `/tests/orbits.test.html` in a browser to run automated energy conservation (`< 0.01%`), angular momentum, and analytic formula checks.
+```bash
+node scripts/generate-sitemap.js
+```
 
-## Adding a New Simulation & Regenerating the Sitemap
+## Credits
 
-1. Follow [`docs/NEW_SIMULATION.md`](./docs/NEW_SIMULATION.md) to create `/sites/<category>/sims/<sim-name>/index.html` with SEO `<head>` tags, JSON-LD, and educational content.
-2. Add the new assets to [`sw.js`](./sw.js) and bump `CACHE_NAME`.
-3. Regenerate [`sitemap.xml`](./sitemap.xml) automatically:
-   ```bash
-   node scripts/generate-sitemap.js
-   ```
+Created by Sudarshan Hadmode.
 
-## Suggested GitHub Topics
+## License
 
-`physics`, `simulation`, `javascript`, `education`, `interactive`, `physics-simulations`, `threejs`
-
----
-
-**Production by Sudarshan Hadmode**
+License choice pending confirmation (default proposal: MIT — see Phase 3 review).
